@@ -1,3 +1,6 @@
 # Stored results are hashed in results/bench/SHA256SUMS, so git must not change their line endings
 *.json -text
 results/bench/SHA256SUMS -text
+
+# Shell scripts must keep LF on every platform, or sh fails on them
+*.sh text eol=lf
