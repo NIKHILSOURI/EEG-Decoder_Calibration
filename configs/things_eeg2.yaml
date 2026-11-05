@@ -1,0 +1,12 @@
+dataset:
+  name: things_eeg2
+  raw_dir: data/raw/things_eeg2
+  image_dir: data/raw/images/things_eeg2
+  cache_dir: data/cache/eeg_npz/things_eeg2
+  subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  heldout_subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   # LOSO folds to run
+  sfreq: 100            # native rate of the OSF preprocessed release
+  tmin: 0.0             # kept window [tmin, tmax) in seconds after onset
+  tmax: 0.8
+  # "all" = 63 channels; "posterior17" = the standard 17-channel benchmark subset
+  channels: all

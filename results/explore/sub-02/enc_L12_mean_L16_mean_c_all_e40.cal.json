@@ -1,0 +1,134 @@
+{
+ "subject": 2,
+ "target": "L12_mean+L16_mean~c",
+ "concepts": "all",
+ "epochs": 40,
+ "zero_shot": {
+  "avg_cos": 28.000000000000004,
+  "avg_csls": 44.5,
+  "avg_bank": 40.0,
+  "rep_cos": 12.4,
+  "rep_csls": 14.174999999999999,
+  "rep_bank": 14.2
+ },
+ "curve": [
+  {
+   "method": "ridge_oracle",
+   "k": 50,
+   "avg": 29.166666666666668,
+   "rep": 12.725000000000001
+  },
+  {
+   "method": "ridge_oracle",
+   "k": 200,
+   "avg": 28.333333333333332,
+   "rep": 12.616666666666665
+  },
+  {
+   "method": "ridge_oracle",
+   "k": 1000,
+   "avg": 28.5,
+   "rep": 12.583333333333334
+  },
+  {
+   "method": "ridge_oracle",
+   "k": 5000,
+   "avg": 28.499999999999996,
+   "rep": 12.658333333333331
+  },
+  {
+   "method": "ridge_oracle",
+   "k": 16540,
+   "avg": 28.000000000000004,
+   "rep": 12.75
+  },
+  {
+   "method": "finetune",
+   "k": 25,
+   "draws": 3,
+   "avg_cos": 31.666666666666668,
+   "avg_csls": 44.666666666666664,
+   "avg_bank": 40.333333333333336,
+   "rep_cos": 11.983333333333334,
+   "rep_csls": 13.674999999999999,
+   "rep_bank": 13.700000000000001
+  },
+  {
+   "method": "finetune",
+   "k": 50,
+   "draws": 3,
+   "avg_cos": 29.333333333333332,
+   "avg_csls": 44.166666666666664,
+   "avg_bank": 41.333333333333336,
+   "rep_cos": 12.358333333333333,
+   "rep_csls": 13.774999999999999,
+   "rep_bank": 13.858333333333334
+  },
+  {
+   "method": "finetune",
+   "k": 100,
+   "draws": 3,
+   "avg_cos": 30.666666666666668,
+   "avg_csls": 46.0,
+   "avg_bank": 42.166666666666664,
+   "rep_cos": 11.783333333333333,
+   "rep_csls": 13.525,
+   "rep_bank": 13.641666666666666
+  },
+  {
+   "method": "finetune",
+   "k": 200,
+   "draws": 3,
+   "avg_cos": 33.833333333333336,
+   "avg_csls": 48.833333333333336,
+   "avg_bank": 43.833333333333336,
+   "rep_cos": 11.608333333333334,
+   "rep_csls": 13.333333333333334,
+   "rep_bank": 13.491666666666667
+  },
+  {
+   "method": "finetune",
+   "k": 500,
+   "draws": 3,
+   "avg_cos": 34.333333333333336,
+   "avg_csls": 53.0,
+   "avg_bank": 46.0,
+   "rep_cos": 12.65,
+   "rep_csls": 14.399999999999999,
+   "rep_bank": 14.233333333333334
+  },
+  {
+   "method": "finetune",
+   "k": 1000,
+   "draws": 3,
+   "avg_cos": 44.166666666666664,
+   "avg_csls": 60.5,
+   "avg_bank": 55.833333333333336,
+   "rep_cos": 15.408333333333333,
+   "rep_csls": 16.925,
+   "rep_bank": 16.766666666666666
+  },
+  {
+   "method": "finetune",
+   "k": 2000,
+   "draws": 1,
+   "avg_cos": 48.0,
+   "avg_csls": 63.5,
+   "avg_bank": 61.0,
+   "rep_cos": 17.5,
+   "rep_csls": 19.8,
+   "rep_bank": 19.525000000000002
+  },
+  {
+   "method": "finetune",
+   "k": 5000,
+   "draws": 1,
+   "avg_cos": 54.50000000000001,
+   "avg_csls": 73.0,
+   "avg_bank": 68.5,
+   "rep_cos": 21.65,
+   "rep_csls": 24.6,
+   "rep_bank": 24.75
+  }
+ ]
+}

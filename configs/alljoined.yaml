@@ -1,0 +1,14 @@
+dataset:
+  name: alljoined
+  raw_dir: data/raw/alljoined
+  image_dir: data/raw/alljoined/stimuli
+  cache_dir: data/cache/eeg_npz/alljoined
+  # sub-08 is excluded: in the released preprocessed_eeg it is not whitened (values ~1e-5,
+  # others ~1) and its time axis has 301 entries for 250 samples, so its timing is unknown
+  subjects: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  # all 19 subjects are used for meta-training; only these 10 are held out (budget)
+  heldout_subjects: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11]
+  sfreq: 100            # resampled from the native 250 Hz
+  tmin: 0.0
+  tmax: 0.8
+  channels: all         # 32 channels

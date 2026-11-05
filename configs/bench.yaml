@@ -1,0 +1,21 @@
+# Calibration-budget benchmark (src/bench.py). The target was chosen on a validation person,
+# see research_notes/Cross subject EEG calibration methods/experiments_on_our_data.md.
+bench:
+  target: L12_mean+L16_mean~c
+  baseline_target: final
+  layer_dir: data/cache/clip_layers/things_eeg2   # both datasets show the same images in the same order
+  k_values: [25, 50, 100, 200, 500, 1000, 2000, 5000]
+  draws_small: 3         # context draws for k <= small_k_limit
+  draws_large: 1         # above it (slow, and low variance)
+  small_k_limit: 1000
+  embedding_max_k: 2000  # honest ridge and kNN run up to here
+  oracle_k: [1000, 5000, all]    # identity-prior ridge with hindsight alpha: an upper bound
+  oracle_alphas: [0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+  baseline_k: [200, 1000, 5000]  # fine-tune curve on the old target
+  control_k: [1000, 5000]
+  scratch_k: [1000, 2000, 5000, all]   # new encoder trained only on this person's images
+  scratch_steps: 1240    # gradient steps, whatever k is (40 epochs of 16,540 images)
+  bank_sizes: [500, 2000, 5000]  # unlabelled images behind the bank hubness correction
+  rsa_layers: [4, 8, 12, 16, 20, 24, 28, 32]
+  extras_seeds: [0]      # old target, controls, from-scratch and reading analyses run for these seeds
+  occlusion_k: 1000

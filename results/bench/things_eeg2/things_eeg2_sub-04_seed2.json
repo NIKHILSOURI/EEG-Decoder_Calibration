@@ -1,0 +1,2185 @@
+{
+ "meta": {
+  "dataset": "things_eeg2",
+  "subject": 4,
+  "seed": 2,
+  "quick": false,
+  "config_hash": "f84d78994b",
+  "config": {
+   "dataset": {
+    "name": "things_eeg2",
+    "raw_dir": "data/raw/things_eeg2",
+    "image_dir": "data/raw/images/things_eeg2",
+    "cache_dir": "data/cache/eeg_npz/things_eeg2",
+    "subjects": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "heldout_subjects": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "sfreq": 100,
+    "tmin": 0.0,
+    "tmax": 0.8,
+    "channels": "all"
+   },
+   "clip": {
+    "model": "ViT-H-14",
+    "pretrained": "laion2b_s32b_b79k",
+    "dim": 1024,
+    "batch_size": 32,
+    "cache_dir": "data/cache/clip"
+   },
+   "encoder": {
+    "n_filters": 40,
+    "temporal_kernel": 10,
+    "pool_kernel": 20,
+    "pool_stride": 4,
+    "dropout": 0.5,
+    "lr": 0.0002,
+    "weight_decay": 0.0001,
+    "batch_size": 512,
+    "epochs": 40,
+    "temperature_init": 0.07,
+    "concept_frac_A": 0.7,
+    "rep_subset_aug": true,
+    "share_across_seeds": true
+   },
+   "icl": {
+    "d_model": 256,
+    "n_layers": 6,
+    "n_heads": 8,
+    "mlp_ratio": 4,
+    "dropout": 0.1,
+    "k_values": [
+     0,
+     5,
+     10,
+     25,
+     50,
+     100,
+     200
+    ],
+    "queries_per_episode": 8,
+    "episodes_per_batch": 64,
+    "steps": 20000,
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "warmup": 1000,
+    "cos_loss_weight": 0.1,
+    "temperature": 0.05,
+    "synth_ratio": 1.0,
+    "synth_per_subject": 10,
+    "crossfit_groups": 3,
+    "val_every": 1000,
+    "amp": true,
+    "ridge_readout": true,
+    "rotation_aug": 0.0
+   },
+   "synthetic": {
+    "mix_std": 0.1,
+    "max_shift": 3,
+    "gain_low": 0.8,
+    "gain_high": 1.2,
+    "noise_std": 0.1
+   },
+   "baselines": {
+    "csls_k": 10,
+    "knn_temps": [
+     0.01,
+     0.02,
+     0.05,
+     0.1,
+     0.2
+    ],
+    "ridge_alphas": [
+     0.01,
+     0.1,
+     1.0,
+     10.0,
+     100.0,
+     1000.0
+    ],
+    "finetune_steps": 100,
+    "finetune_lr": 0.0001,
+    "adapter_steps": 100,
+    "adapter_lr": 0.001,
+    "procrustes_iters": 5
+   },
+   "eval": {
+    "primary_protocol": "rep",
+    "k_values": [
+     0,
+     5,
+     10,
+     25,
+     50,
+     100,
+     200
+    ],
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "n_permutations": 1000,
+    "time_windows_ms": [
+     [
+      0,
+      100
+     ],
+     [
+      100,
+      200
+     ],
+     [
+      200,
+      300
+     ],
+     [
+      300,
+      400
+     ],
+     [
+      400,
+      600
+     ],
+     [
+      600,
+      800
+     ]
+    ],
+    "forgetting_old_subjects": 3
+   },
+   "bench": {
+    "target": "L12_mean+L16_mean~c",
+    "baseline_target": "final",
+    "layer_dir": "data/cache/clip_layers/things_eeg2",
+    "k_values": [
+     25,
+     50,
+     100,
+     200,
+     500,
+     1000,
+     2000,
+     5000
+    ],
+    "draws_small": 3,
+    "draws_large": 1,
+    "small_k_limit": 1000,
+    "embedding_max_k": 2000,
+    "oracle_k": [
+     1000,
+     5000,
+     "all"
+    ],
+    "oracle_alphas": [
+     0.1,
+     1.0,
+     10.0,
+     100.0,
+     1000.0,
+     10000.0,
+     100000.0
+    ],
+    "baseline_k": [
+     200,
+     1000,
+     5000
+    ],
+    "control_k": [
+     1000,
+     5000
+    ],
+    "scratch_k": [
+     1000,
+     2000,
+     5000,
+     "all"
+    ],
+    "scratch_steps": 1240,
+    "bank_sizes": [
+     500,
+     2000,
+     5000
+    ],
+    "rsa_layers": [
+     4,
+     8,
+     12,
+     16,
+     20,
+     24,
+     28,
+     32
+    ],
+    "extras_seeds": [
+     0
+    ],
+    "occlusion_k": 1000
+   }
+  },
+  "device": "cuda",
+  "torch": "2.5.1+cu121",
+  "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "train_subjects": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "reps_per_query": 4,
+  "n_rep_queries": 4000,
+  "n_pool_images": 16540,
+  "ch_names": [
+   "Fp1",
+   "F3",
+   "F7",
+   "FT9",
+   "FC5",
+   "FC1",
+   "C3",
+   "T7",
+   "TP9",
+   "CP5",
+   "CP1",
+   "Pz",
+   "P3",
+   "P7",
+   "O1",
+   "Oz",
+   "O2",
+   "P4",
+   "P8",
+   "TP10",
+   "CP6",
+   "CP2",
+   "Cz",
+   "C4",
+   "T8",
+   "FT10",
+   "FC6",
+   "FC2",
+   "F4",
+   "F8",
+   "Fp2",
+   "AF7",
+   "AF3",
+   "AFz",
+   "F1",
+   "F5",
+   "FT7",
+   "FC3",
+   "FCz",
+   "C1",
+   "C5",
+   "TP7",
+   "CP3",
+   "P1",
+   "P5",
+   "PO7",
+   "PO3",
+   "POz",
+   "PO4",
+   "PO8",
+   "P6",
+   "P2",
+   "CPz",
+   "CP4",
+   "TP8",
+   "C6",
+   "C2",
+   "FC4",
+   "FT8",
+   "F6",
+   "F2",
+   "AF4",
+   "AF8"
+  ],
+  "times": [
+   0.0,
+   0.009999999999999981,
+   0.01999999999999999,
+   0.03,
+   0.03999999999999998,
+   0.04999999999999999,
+   0.06,
+   0.07,
+   0.08000000000000002,
+   0.08999999999999997,
+   0.09999999999999998,
+   0.10999999999999999,
+   0.12,
+   0.13,
+   0.14,
+   0.14999999999999997,
+   0.15999999999999998,
+   0.16999999999999998,
+   0.18,
+   0.19,
+   0.2,
+   0.20999999999999996,
+   0.21999999999999997,
+   0.22999999999999998,
+   0.24,
+   0.25,
+   0.26,
+   0.26999999999999996,
+   0.27999999999999997,
+   0.29,
+   0.3,
+   0.31,
+   0.32,
+   0.33,
+   0.34,
+   0.35000000000000003,
+   0.36000000000000004,
+   0.36999999999999994,
+   0.37999999999999995,
+   0.38999999999999996,
+   0.39999999999999997,
+   0.41,
+   0.42,
+   0.43,
+   0.44,
+   0.45,
+   0.46,
+   0.47000000000000003,
+   0.48000000000000004,
+   0.48999999999999994,
+   0.49999999999999994,
+   0.51,
+   0.52,
+   0.53,
+   0.54,
+   0.55,
+   0.56,
+   0.5700000000000001,
+   0.5800000000000001,
+   0.5900000000000001,
+   0.6000000000000001,
+   0.6100000000000001,
+   0.6199999999999999,
+   0.6299999999999999,
+   0.6399999999999999,
+   0.6499999999999999,
+   0.6599999999999999,
+   0.6699999999999999,
+   0.6799999999999999,
+   0.69,
+   0.7,
+   0.71,
+   0.72,
+   0.73,
+   0.74,
+   0.75,
+   0.76,
+   0.77,
+   0.78,
+   0.79
+  ]
+ },
+ "encoder": {
+  "n_pairs": 148860,
+  "n_val": 4465,
+  "last": {
+   "epoch": 40,
+   "train_loss": 4.385105099238403,
+   "val_top1_chunk": 0.22227272594516928
+  }
+ },
+ "zero_shot": {
+  "avg": {
+   "cos": {
+    "top1": 0.27,
+    "top5": 0.61,
+    "mean_rank": 9.275
+   },
+   "csls": {
+    "top1": 0.345,
+    "top5": 0.665,
+    "mean_rank": 6.82
+   },
+   "bank": {
+    "top1": 0.315,
+    "top5": 0.62,
+    "mean_rank": 7.605
+   },
+   "csls_centered": {
+    "top1": 0.295,
+    "top5": 0.62,
+    "mean_rank": 7.665
+   },
+   "procrustes_mnn": {
+    "top1": 0.27,
+    "top5": 0.425,
+    "mean_rank": 17.195
+   },
+   "bank_500": {
+    "top1": 0.295,
+    "top5": 0.62,
+    "mean_rank": 7.745
+   },
+   "bank_2000": {
+    "top1": 0.295,
+    "top5": 0.63,
+    "mean_rank": 7.625
+   },
+   "bank_5000": {
+    "top1": 0.295,
+    "top5": 0.64,
+    "mean_rank": 7.64
+   }
+  },
+  "rep": {
+   "cos": {
+    "top1": 0.11225,
+    "top5": 0.305,
+    "mean_rank": 25.359
+   },
+   "csls": {
+    "top1": 0.122,
+    "top5": 0.328,
+    "mean_rank": 24.10975
+   },
+   "bank": {
+    "top1": 0.1205,
+    "top5": 0.3265,
+    "mean_rank": 24.41975
+   },
+   "csls_centered": {
+    "top1": 0.111,
+    "top5": 0.311,
+    "mean_rank": 24.69225
+   },
+   "procrustes_mnn": {
+    "top1": 0.0905,
+    "top5": 0.2485,
+    "mean_rank": 32.42425
+   },
+   "bank_500": {
+    "top1": 0.1205,
+    "top5": 0.324,
+    "mean_rank": 24.365
+   },
+   "bank_2000": {
+    "top1": 0.1235,
+    "top5": 0.32425,
+    "mean_rank": 24.2895
+   },
+   "bank_5000": {
+    "top1": 0.124,
+    "top5": 0.32725,
+    "mean_rank": 24.30025
+   }
+  }
+ },
+ "curve": [
+  {
+   "method": "finetune",
+   "k": 25,
+   "draw": 0,
+   "best_step": 100,
+   "seconds": 0.78,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.245,
+      "top5": 0.535,
+      "mean_rank": 10.125
+     },
+     "csls": {
+      "top1": 0.335,
+      "top5": 0.62,
+      "mean_rank": 6.885
+     },
+     "bank": {
+      "top1": 0.31,
+      "top5": 0.61,
+      "mean_rank": 7.77
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.103,
+      "top5": 0.2885,
+      "mean_rank": 27.047
+     },
+     "csls": {
+      "top1": 0.114,
+      "top5": 0.314,
+      "mean_rank": 24.903
+     },
+     "bank": {
+      "top1": 0.1175,
+      "top5": 0.31775,
+      "mean_rank": 25.082
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 25,
+   "draw": 1,
+   "best_step": 100,
+   "seconds": 0.53,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.26,
+      "top5": 0.56,
+      "mean_rank": 9.295
+     },
+     "csls": {
+      "top1": 0.36,
+      "top5": 0.66,
+      "mean_rank": 6.3
+     },
+     "bank": {
+      "top1": 0.325,
+      "top5": 0.64,
+      "mean_rank": 7.085
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.10675,
+      "top5": 0.30425,
+      "mean_rank": 26.4955
+     },
+     "csls": {
+      "top1": 0.119,
+      "top5": 0.32875,
+      "mean_rank": 24.586
+     },
+     "bank": {
+      "top1": 0.12075,
+      "top5": 0.3235,
+      "mean_rank": 24.83875
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 25,
+   "draw": 2,
+   "best_step": 100,
+   "seconds": 0.51,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.26,
+      "top5": 0.605,
+      "mean_rank": 8.0
+     },
+     "csls": {
+      "top1": 0.365,
+      "top5": 0.675,
+      "mean_rank": 5.735
+     },
+     "bank": {
+      "top1": 0.35,
+      "top5": 0.655,
+      "mean_rank": 6.445
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.10175,
+      "top5": 0.31025,
+      "mean_rank": 25.1935
+     },
+     "csls": {
+      "top1": 0.11725,
+      "top5": 0.33075,
+      "mean_rank": 23.704
+     },
+     "bank": {
+      "top1": 0.121,
+      "top5": 0.33225,
+      "mean_rank": 23.8135
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 50,
+   "draw": 0,
+   "best_step": 100,
+   "seconds": 0.55,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.28,
+      "top5": 0.6,
+      "mean_rank": 7.365
+     },
+     "csls": {
+      "top1": 0.405,
+      "top5": 0.695,
+      "mean_rank": 5.015
+     },
+     "bank": {
+      "top1": 0.34,
+      "top5": 0.655,
+      "mean_rank": 5.855
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.1195,
+      "top5": 0.30925,
+      "mean_rank": 24.56275
+     },
+     "csls": {
+      "top1": 0.12525,
+      "top5": 0.338,
+      "mean_rank": 23.06125
+     },
+     "bank": {
+      "top1": 0.12475,
+      "top5": 0.3335,
+      "mean_rank": 23.375
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 50,
+   "draw": 1,
+   "best_step": 100,
+   "seconds": 0.52,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.275,
+      "top5": 0.63,
+      "mean_rank": 7.225
+     },
+     "csls": {
+      "top1": 0.405,
+      "top5": 0.74,
+      "mean_rank": 4.73
+     },
+     "bank": {
+      "top1": 0.375,
+      "top5": 0.69,
+      "mean_rank": 5.435
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.1145,
+      "top5": 0.3315,
+      "mean_rank": 23.96425
+     },
+     "csls": {
+      "top1": 0.12775,
+      "top5": 0.35375,
+      "mean_rank": 22.27775
+     },
+     "bank": {
+      "top1": 0.13075,
+      "top5": 0.351,
+      "mean_rank": 22.56025
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 50,
+   "draw": 2,
+   "best_step": 100,
+   "seconds": 0.52,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.26,
+      "top5": 0.585,
+      "mean_rank": 8.295
+     },
+     "csls": {
+      "top1": 0.41,
+      "top5": 0.705,
+      "mean_rank": 5.365
+     },
+     "bank": {
+      "top1": 0.385,
+      "top5": 0.695,
+      "mean_rank": 6.19
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.107,
+      "top5": 0.31575,
+      "mean_rank": 24.15225
+     },
+     "csls": {
+      "top1": 0.125,
+      "top5": 0.34975,
+      "mean_rank": 22.46425
+     },
+     "bank": {
+      "top1": 0.12275,
+      "top5": 0.35075,
+      "mean_rank": 22.64225
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 100,
+   "draw": 0,
+   "best_step": 100,
+   "seconds": 0.76,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.25,
+      "top5": 0.605,
+      "mean_rank": 6.55
+     },
+     "csls": {
+      "top1": 0.43,
+      "top5": 0.705,
+      "mean_rank": 4.28
+     },
+     "bank": {
+      "top1": 0.4,
+      "top5": 0.675,
+      "mean_rank": 5.0
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.1125,
+      "top5": 0.312,
+      "mean_rank": 23.88575
+     },
+     "csls": {
+      "top1": 0.12375,
+      "top5": 0.3325,
+      "mean_rank": 22.28075
+     },
+     "bank": {
+      "top1": 0.12425,
+      "top5": 0.32975,
+      "mean_rank": 22.59675
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 100,
+   "draw": 1,
+   "best_step": 60,
+   "seconds": 0.76,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.315,
+      "top5": 0.625,
+      "mean_rank": 6.61
+     },
+     "csls": {
+      "top1": 0.39,
+      "top5": 0.76,
+      "mean_rank": 4.265
+     },
+     "bank": {
+      "top1": 0.38,
+      "top5": 0.72,
+      "mean_rank": 5.0
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.12725,
+      "top5": 0.3405,
+      "mean_rank": 22.93775
+     },
+     "csls": {
+      "top1": 0.13625,
+      "top5": 0.368,
+      "mean_rank": 21.40625
+     },
+     "bank": {
+      "top1": 0.13775,
+      "top5": 0.36525,
+      "mean_rank": 21.70775
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 100,
+   "draw": 2,
+   "best_step": 100,
+   "seconds": 0.77,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.3,
+      "top5": 0.615,
+      "mean_rank": 6.67
+     },
+     "csls": {
+      "top1": 0.44,
+      "top5": 0.715,
+      "mean_rank": 4.54
+     },
+     "bank": {
+      "top1": 0.385,
+      "top5": 0.705,
+      "mean_rank": 5.115
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.112,
+      "top5": 0.32975,
+      "mean_rank": 23.29125
+     },
+     "csls": {
+      "top1": 0.1275,
+      "top5": 0.35075,
+      "mean_rank": 21.6385
+     },
+     "bank": {
+      "top1": 0.13,
+      "top5": 0.35,
+      "mean_rank": 21.8605
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 200,
+   "draw": 0,
+   "best_step": 100,
+   "seconds": 1.31,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.325,
+      "top5": 0.695,
+      "mean_rank": 4.76
+     },
+     "csls": {
+      "top1": 0.455,
+      "top5": 0.8,
+      "mean_rank": 3.025
+     },
+     "bank": {
+      "top1": 0.42,
+      "top5": 0.75,
+      "mean_rank": 3.605
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.129,
+      "top5": 0.3515,
+      "mean_rank": 22.159
+     },
+     "csls": {
+      "top1": 0.13,
+      "top5": 0.365,
+      "mean_rank": 20.86075
+     },
+     "bank": {
+      "top1": 0.13425,
+      "top5": 0.3655,
+      "mean_rank": 21.0975
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 200,
+   "draw": 1,
+   "best_step": 100,
+   "seconds": 1.31,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.33,
+      "top5": 0.655,
+      "mean_rank": 5.695
+     },
+     "csls": {
+      "top1": 0.44,
+      "top5": 0.775,
+      "mean_rank": 3.4
+     },
+     "bank": {
+      "top1": 0.39,
+      "top5": 0.745,
+      "mean_rank": 4.055
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.1365,
+      "top5": 0.34875,
+      "mean_rank": 22.676
+     },
+     "csls": {
+      "top1": 0.14175,
+      "top5": 0.37775,
+      "mean_rank": 20.96825
+     },
+     "bank": {
+      "top1": 0.1405,
+      "top5": 0.3665,
+      "mean_rank": 21.28525
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 200,
+   "draw": 2,
+   "best_step": 100,
+   "seconds": 1.3,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.34,
+      "top5": 0.685,
+      "mean_rank": 5.9
+     },
+     "csls": {
+      "top1": 0.47,
+      "top5": 0.78,
+      "mean_rank": 3.425
+     },
+     "bank": {
+      "top1": 0.41,
+      "top5": 0.74,
+      "mean_rank": 4.255
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.12575,
+      "top5": 0.354,
+      "mean_rank": 21.50725
+     },
+     "csls": {
+      "top1": 0.1455,
+      "top5": 0.38025,
+      "mean_rank": 19.82575
+     },
+     "bank": {
+      "top1": 0.14325,
+      "top5": 0.374,
+      "mean_rank": 19.99025
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 500,
+   "draw": 0,
+   "best_step": 100,
+   "seconds": 3.04,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.395,
+      "top5": 0.775,
+      "mean_rank": 4.025
+     },
+     "csls": {
+      "top1": 0.55,
+      "top5": 0.85,
+      "mean_rank": 2.515
+     },
+     "bank": {
+      "top1": 0.525,
+      "top5": 0.825,
+      "mean_rank": 3.085
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.1425,
+      "top5": 0.37525,
+      "mean_rank": 19.60025
+     },
+     "csls": {
+      "top1": 0.153,
+      "top5": 0.4085,
+      "mean_rank": 18.455
+     },
+     "bank": {
+      "top1": 0.155,
+      "top5": 0.411,
+      "mean_rank": 18.637
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 500,
+   "draw": 1,
+   "best_step": 100,
+   "seconds": 3.09,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.395,
+      "top5": 0.705,
+      "mean_rank": 4.7
+     },
+     "csls": {
+      "top1": 0.49,
+      "top5": 0.835,
+      "mean_rank": 2.735
+     },
+     "bank": {
+      "top1": 0.475,
+      "top5": 0.79,
+      "mean_rank": 3.27
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.15275,
+      "top5": 0.3895,
+      "mean_rank": 19.585
+     },
+     "csls": {
+      "top1": 0.1595,
+      "top5": 0.402,
+      "mean_rank": 18.09975
+     },
+     "bank": {
+      "top1": 0.16,
+      "top5": 0.40725,
+      "mean_rank": 18.29625
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 500,
+   "draw": 2,
+   "best_step": 100,
+   "seconds": 3.07,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.38,
+      "top5": 0.73,
+      "mean_rank": 4.705
+     },
+     "csls": {
+      "top1": 0.515,
+      "top5": 0.825,
+      "mean_rank": 2.48
+     },
+     "bank": {
+      "top1": 0.475,
+      "top5": 0.79,
+      "mean_rank": 3.045
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.147,
+      "top5": 0.37425,
+      "mean_rank": 19.7085
+     },
+     "csls": {
+      "top1": 0.15975,
+      "top5": 0.40625,
+      "mean_rank": 18.16675
+     },
+     "bank": {
+      "top1": 0.161,
+      "top5": 0.39925,
+      "mean_rank": 18.443
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 1000,
+   "draw": 0,
+   "best_step": 100,
+   "seconds": 6.12,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.49,
+      "top5": 0.815,
+      "mean_rank": 2.55
+     },
+     "csls": {
+      "top1": 0.625,
+      "top5": 0.9,
+      "mean_rank": 1.445
+     },
+     "bank": {
+      "top1": 0.57,
+      "top5": 0.865,
+      "mean_rank": 1.79
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.173,
+      "top5": 0.436,
+      "mean_rank": 16.33125
+     },
+     "csls": {
+      "top1": 0.1895,
+      "top5": 0.463,
+      "mean_rank": 15.185
+     },
+     "bank": {
+      "top1": 0.1935,
+      "top5": 0.45675,
+      "mean_rank": 15.48275
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 1000,
+   "draw": 1,
+   "best_step": 100,
+   "seconds": 6.05,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.395,
+      "top5": 0.795,
+      "mean_rank": 3.345
+     },
+     "csls": {
+      "top1": 0.585,
+      "top5": 0.87,
+      "mean_rank": 1.855
+     },
+     "bank": {
+      "top1": 0.535,
+      "top5": 0.855,
+      "mean_rank": 2.13
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.1675,
+      "top5": 0.43125,
+      "mean_rank": 16.48375
+     },
+     "csls": {
+      "top1": 0.19025,
+      "top5": 0.46225,
+      "mean_rank": 15.076
+     },
+     "bank": {
+      "top1": 0.18775,
+      "top5": 0.46025,
+      "mean_rank": 15.364
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 1000,
+   "draw": 2,
+   "best_step": 100,
+   "seconds": 6.16,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.44,
+      "top5": 0.78,
+      "mean_rank": 3.13
+     },
+     "csls": {
+      "top1": 0.575,
+      "top5": 0.85,
+      "mean_rank": 1.805
+     },
+     "bank": {
+      "top1": 0.515,
+      "top5": 0.845,
+      "mean_rank": 2.07
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.1715,
+      "top5": 0.43225,
+      "mean_rank": 16.65625
+     },
+     "csls": {
+      "top1": 0.183,
+      "top5": 0.46275,
+      "mean_rank": 15.29225
+     },
+     "bank": {
+      "top1": 0.18825,
+      "top5": 0.46,
+      "mean_rank": 15.52575
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 2000,
+   "draw": 0,
+   "best_step": 100,
+   "seconds": 12.51,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.5,
+      "top5": 0.84,
+      "mean_rank": 2.07
+     },
+     "csls": {
+      "top1": 0.65,
+      "top5": 0.92,
+      "mean_rank": 1.06
+     },
+     "bank": {
+      "top1": 0.615,
+      "top5": 0.895,
+      "mean_rank": 1.32
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.19925,
+      "top5": 0.491,
+      "mean_rank": 13.691
+     },
+     "csls": {
+      "top1": 0.2275,
+      "top5": 0.5235,
+      "mean_rank": 12.524
+     },
+     "bank": {
+      "top1": 0.23075,
+      "top5": 0.52625,
+      "mean_rank": 12.7325
+     }
+    }
+   }
+  },
+  {
+   "method": "finetune",
+   "k": 5000,
+   "draw": 0,
+   "best_step": 100,
+   "seconds": 137.98,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.585,
+      "top5": 0.895,
+      "mean_rank": 1.355
+     },
+     "csls": {
+      "top1": 0.72,
+      "top5": 0.97,
+      "mean_rank": 0.705
+     },
+     "bank": {
+      "top1": 0.685,
+      "top5": 0.96,
+      "mean_rank": 0.82
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.251,
+      "top5": 0.564,
+      "mean_rank": 10.66225
+     },
+     "csls": {
+      "top1": 0.27675,
+      "top5": 0.594,
+      "mean_rank": 9.5305
+     },
+     "bank": {
+      "top1": 0.28,
+      "top5": 0.5925,
+      "mean_rank": 9.738
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 25,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.23,
+      "top5": 0.51,
+      "mean_rank": 10.88
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.104,
+      "top5": 0.28975,
+      "mean_rank": 26.33375
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 25,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.27,
+      "top5": 0.61,
+      "mean_rank": 9.275
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.11225,
+      "top5": 0.305,
+      "mean_rank": 25.359
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 25,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.115,
+      "top5": 0.3,
+      "mean_rank": 22.03
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.07425,
+      "top5": 0.2,
+      "mean_rank": 37.13925
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 25,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.27,
+      "top5": 0.61,
+      "mean_rank": 9.275
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.11225,
+      "top5": 0.305,
+      "mean_rank": 25.359
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 25,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.1,
+      "top5": 0.255,
+      "mean_rank": 25.5
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.054,
+      "top5": 0.16875,
+      "mean_rank": 39.8355
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 25,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.065,
+      "top5": 0.28,
+      "mean_rank": 23.165
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.042,
+      "top5": 0.17175,
+      "mean_rank": 40.36925
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 50,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.24,
+      "top5": 0.54,
+      "mean_rank": 10.125
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.1065,
+      "top5": 0.30175,
+      "mean_rank": 25.2925
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 50,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.195,
+      "top5": 0.49,
+      "mean_rank": 11.6
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.089,
+      "top5": 0.277,
+      "mean_rank": 27.44775
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 50,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.095,
+      "top5": 0.36,
+      "mean_rank": 20.59
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.07025,
+      "top5": 0.21125,
+      "mean_rank": 36.144
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 50,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.19,
+      "top5": 0.495,
+      "mean_rank": 11.38
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.088,
+      "top5": 0.2865,
+      "mean_rank": 27.8725
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 50,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.125,
+      "top5": 0.33,
+      "mean_rank": 20.43
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.05825,
+      "top5": 0.19525,
+      "mean_rank": 36.23975
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 50,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.14,
+      "top5": 0.385,
+      "mean_rank": 16.8
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.06825,
+      "top5": 0.21725,
+      "mean_rank": 33.79825
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 100,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.15,
+      "top5": 0.375,
+      "mean_rank": 18.455
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.07525,
+      "top5": 0.22875,
+      "mean_rank": 34.1075
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 100,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.125,
+      "top5": 0.39,
+      "mean_rank": 15.595
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.07575,
+      "top5": 0.2285,
+      "mean_rank": 31.9315
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 100,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.175,
+      "top5": 0.35,
+      "mean_rank": 19.475
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.0735,
+      "top5": 0.21775,
+      "mean_rank": 35.538
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 100,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.14,
+      "top5": 0.415,
+      "mean_rank": 16.065
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.086,
+      "top5": 0.24275,
+      "mean_rank": 31.96125
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 100,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.11,
+      "top5": 0.355,
+      "mean_rank": 18.74
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.063,
+      "top5": 0.2025,
+      "mean_rank": 35.76775
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 100,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.12,
+      "top5": 0.33,
+      "mean_rank": 17.665
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.0635,
+      "top5": 0.20275,
+      "mean_rank": 33.75525
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 200,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.155,
+      "top5": 0.38,
+      "mean_rank": 16.64
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.074,
+      "top5": 0.23075,
+      "mean_rank": 32.48175
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 200,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.18,
+      "top5": 0.41,
+      "mean_rank": 15.13
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.083,
+      "top5": 0.24875,
+      "mean_rank": 30.15475
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 200,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.16,
+      "top5": 0.375,
+      "mean_rank": 15.38
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.07775,
+      "top5": 0.23175,
+      "mean_rank": 32.18625
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 200,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.08,
+      "top5": 0.305,
+      "mean_rank": 24.105
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.063,
+      "top5": 0.18675,
+      "mean_rank": 38.947
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 200,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.115,
+      "top5": 0.42,
+      "mean_rank": 17.22
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.06825,
+      "top5": 0.223,
+      "mean_rank": 32.99875
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 200,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.135,
+      "top5": 0.435,
+      "mean_rank": 14.155
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.0755,
+      "top5": 0.243,
+      "mean_rank": 29.89025
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 500,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.185,
+      "top5": 0.47,
+      "mean_rank": 12.42
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.08625,
+      "top5": 0.26875,
+      "mean_rank": 28.434
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 500,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.125,
+      "top5": 0.385,
+      "mean_rank": 18.03
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.0725,
+      "top5": 0.21975,
+      "mean_rank": 34.35925
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 500,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.175,
+      "top5": 0.41,
+      "mean_rank": 13.065
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.088,
+      "top5": 0.253,
+      "mean_rank": 29.028
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 500,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.14,
+      "top5": 0.39,
+      "mean_rank": 18.79
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.07175,
+      "top5": 0.2215,
+      "mean_rank": 34.24275
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 500,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.15,
+      "top5": 0.455,
+      "mean_rank": 14.435
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.084,
+      "top5": 0.25075,
+      "mean_rank": 29.508
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 500,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.125,
+      "top5": 0.335,
+      "mean_rank": 19.015
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.069,
+      "top5": 0.214,
+      "mean_rank": 34.297
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 1000,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.185,
+      "top5": 0.46,
+      "mean_rank": 10.63
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.09725,
+      "top5": 0.28625,
+      "mean_rank": 25.732
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 1000,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.145,
+      "top5": 0.415,
+      "mean_rank": 15.615
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.07925,
+      "top5": 0.2385,
+      "mean_rank": 31.391
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 1000,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.19,
+      "top5": 0.47,
+      "mean_rank": 10.2
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.0955,
+      "top5": 0.28525,
+      "mean_rank": 25.17075
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 1000,
+   "draw": 1,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.16,
+      "top5": 0.465,
+      "mean_rank": 15.53
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.085,
+      "top5": 0.24375,
+      "mean_rank": 30.833
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 1000,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.205,
+      "top5": 0.49,
+      "mean_rank": 10.615
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.094,
+      "top5": 0.27875,
+      "mean_rank": 25.7305
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 1000,
+   "draw": 2,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.14,
+      "top5": 0.415,
+      "mean_rank": 14.565
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.078,
+      "top5": 0.24275,
+      "mean_rank": 31.17575
+     }
+    }
+   }
+  },
+  {
+   "method": "ridge",
+   "k": 2000,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.21,
+      "top5": 0.505,
+      "mean_rank": 9.36
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.1085,
+      "top5": 0.31475,
+      "mean_rank": 23.24075
+     }
+    }
+   }
+  },
+  {
+   "method": "knn",
+   "k": 2000,
+   "draw": 0,
+   "scores": {
+    "avg": {
+     "cos": {
+      "top1": 0.17,
+      "top5": 0.415,
+      "mean_rank": 13.47
+     }
+    },
+    "rep": {
+     "cos": {
+      "top1": 0.09225,
+      "top5": 0.2475,
+      "mean_rank": 29.18525
+     }
+    }
+   }
+  }
+ ],
+ "oracle": [
+  {
+   "k": 1000,
+   "avg": 0.275,
+   "rep": 0.11475
+  },
+  {
+   "k": 5000,
+   "avg": 0.275,
+   "rep": 0.13
+  },
+  {
+   "k": 16540,
+   "avg": 0.275,
+   "rep": 0.13525
+  }
+ ],
+ "timings": {
+  "encoder_new": 567.7,
+  "zero_shot": 12.2,
+  "curve_finetune": 199.0,
+  "curve_embedding": 17.7,
+  "oracle": 15.9,
+  "total": 819.5
+ }
+}

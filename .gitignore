@@ -1,0 +1,28 @@
+# Environment and caches
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Too large, or not ours to redistribute. README.md says how to get or rebuild them.
+/data/
+*.pt
+*.npy
+/logs/
+results/*.tmp
+
+# Private planning notes
+/reports/
+/research_notes/
+
+# LaTeX build output
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/main.pdf
+paper/ReproducibilityChecklist.pdf

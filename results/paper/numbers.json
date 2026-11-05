@@ -1,0 +1,26 @@
+{
+ "things_eeg2": {
+  "n_people": 10,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "n_results": 30,
+  "reps_per_query": 4,
+  "budget_rep": 200,
+  "budget_avg": 100,
+  "budget_rep_without_looked_at": null,
+  "holm_floor_without_looked_at": 0.125
+ },
+ "alljoined": {
+  "n_people": 19,
+  "seeds": [
+   0
+  ],
+  "n_results": 19,
+  "reps_per_query": 4,
+  "budget_rep": 2000,
+  "budget_avg": 1000
+ }
+}

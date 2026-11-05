@@ -1,0 +1,14 @@
+{
+ "avg_cos_top1": 12.5,
+ "avg_cos_top5": 33.0,
+ "avg_csls_top1": 17.5,
+ "avg_csls_top5": 42.5,
+ "rep_cos_top1": 6.45,
+ "rep_cos_top5": 18.675,
+ "rep_csls_top1": 7.1,
+ "rep_csls_top5": 19.75,
+ "variant": "zscore",
+ "seconds": 1087,
+ "n_pairs": 104220,
+ "final_val": 0.10999999890724818
+}

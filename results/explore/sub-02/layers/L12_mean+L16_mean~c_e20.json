@@ -1,0 +1,9 @@
+{
+ "layer": "L12_mean+L16_mean~c",
+ "val_person": 16.225,
+ "avg_cos": 20.0,
+ "avg_csls": 30.0,
+ "rep_cos": 9.65,
+ "rep_csls": 11.725,
+ "seconds": 180
+}
