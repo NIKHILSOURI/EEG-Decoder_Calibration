@@ -3,6 +3,8 @@
 Names: "final", or layers joined by "+", e.g. "L12_mean+L16_mean~c". "~c" centres each layer on the
 mean of the training images, which is computed without touching the test images. Each layer is then
 normalised, the layers are concatenated, and the result is normalised.
+
+Paper: Section 3.3 (the old and new targets).
 """
 from __future__ import annotations
 

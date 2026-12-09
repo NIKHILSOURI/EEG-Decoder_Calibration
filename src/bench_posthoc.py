@@ -6,7 +6,13 @@
   scratch_long    the from-scratch comparison with 5x the gradient steps. The planned 1240 steps are far fewer
                   than the ~11,600 the cross-person encoder gets, which could understate the within-person ceiling.
 
-Uses the saved seed-0 encoders. Usage: python -m src.bench_posthoc --dataset things_eeg2 [--subjects 1 2]
+  one_rep         single-trial queries (one repetition) with no calibration and after fine-tuning on
+                  k = 200, 1000, 5000 images, asked for in review. Seed 0, draw 0, so the 4-repetition
+                  scores it also records can be checked against the stored runs.
+
+Uses the saved seed-0 encoders. Usage: python -m src.bench_posthoc --dataset things_eeg2 [--subjects 1 2] [--one_rep]
+
+Paper: post hoc analyses in Sections 4.3, 4.4 and 4.6.
 """
 from __future__ import annotations
 
@@ -16,6 +22,7 @@ import time
 import numpy as np
 
 from src.bench import BenchFold
+from src.data.unified import rep_queries
 from src.eval.retrieval import evaluate_sim, similarity
 from src.models.eeg_encoder import encode_array
 from src.utils import ROOT, load_config, log, save_json
@@ -67,15 +74,50 @@ def run_person(dataset: str, sub: int, out_root=None, quick: bool = False, devic
     return p
 
 
+ONE_REP_K = [200, 1000, 5000]
+
+
+def one_rep_person(dataset: str, sub: int, out_root=None, quick: bool = False, device=None, config_overrides=None, force: bool = False, ks=None):
+    out_root = out_root or ROOT / "results" / "bench"
+    p = out_root / "posthoc_onerep" / f"{dataset}_sub-{sub:02d}{'_quick' if quick else ''}.json"
+    if p.exists() and not force:
+        log(f"exists: {p.name}")
+        return p
+    t0 = time.time()
+    f = BenchFold(dataset, sub, 0, out_root, device=device, quick=quick, config_overrides=config_overrides)
+    f.setup()
+    T = f.target(f.bc["target"])
+    enc, _ = f.encoder("new", T)
+    x1, img1 = rep_queries(f.held.test_trials_eeg, f.held.test_trials_img, 1, 0)
+    pos = {int(g): i for i, g in enumerate(f.gal_img)}
+    queries = {"one": (f.norm(x1), np.array([pos[int(i)] for i in img1])), "rep": f.Q["rep"], "avg": f.Q["avg"]}
+    gal = T[f.gal_img]
+
+    def score(model):
+        return {name: evaluate_sim(similarity(encode_array(model, x, f.dev), gal), true, detail=False) for name, (x, true) in queries.items()}
+
+    res = {"subject": sub, "dataset": dataset, "n_one_rep_queries": int(len(img1)), "scores": {"0": score(enc)}}
+    for k in ks or ONE_REP_K:
+        i = f.context(k, 0)
+        m, _ = f.adapt(enc, f.px[i], T[f.pimg[i]], 0)
+        res["scores"][str(k)] = score(m)
+        del m
+    res["seconds"] = round(time.time() - t0, 1)
+    save_json(res, p)
+    log(f"saved {p.name} in {res['seconds'] / 60:.1f} min: " + " ".join(f"k={k} one {100 * v['one']['top1']:.2f} rep {100 * v['rep']['top1']:.2f}" for k, v in res["scores"].items()))
+    return p
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True, choices=["things_eeg2", "alljoined"])
     ap.add_argument("--subjects", type=int, nargs="*", default=None)
+    ap.add_argument("--one_rep", action="store_true")
     a = ap.parse_args()
     from src.data.download import keep_awake
     keep_awake()
     for s in a.subjects or load_config(f"configs/{a.dataset}.yaml")["dataset"]["subjects"]:
-        run_person(a.dataset, s)
+        (one_rep_person if a.one_rep else run_person)(a.dataset, s)
 
 
 if __name__ == "__main__":

@@ -22,6 +22,7 @@ OSF_API = "https://api.osf.io/v2/nodes/{node}/files/osfstorage/?page[size]=100"
 THINGS_EEG_NODE = "anp5v"     # "Preprocessed EEG data"
 THINGS_IMG_NODE = "y63gw"     # "Image set"
 ALLJOINED_REPO = "Alljoined/Alljoined-1.6M"
+ALLJOINED_REVISION = "2596eb5cc116a4d2254370f96549752b5ac8747b"   # the commit the stored results used
 
 
 def keep_awake() -> None:
@@ -129,6 +130,7 @@ def download_alljoined(root: Path) -> None:
     snapshot_download(
         repo_id=ALLJOINED_REPO,
         repo_type="dataset",
+        revision=ALLJOINED_REVISION,
         allow_patterns=["preprocessed_eeg/*", "stimuli.zip", "*.md"],
         local_dir=str(out),
         max_workers=4,

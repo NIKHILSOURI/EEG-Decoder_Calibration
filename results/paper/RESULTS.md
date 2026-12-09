@@ -4,9 +4,9 @@ Compiled 2026-11-04. Every number here comes from `results/bench/`, through the 
 
 ## Bottom line
 
-With a better image target and fine-tuning, a decoder trained on other people improves steadily as a new person gives more labelled data. How much data it takes depends strongly on the dataset: 200 images (2.7 min of stimulus) on THINGS-EEG2, 2000 images (27 min) on Alljoined-1.6M, on the realistic test.
+With a better image target and fine-tuning, a decoder trained on other people improves steadily as a new person gives more labelled data. How much data it takes depends strongly on the dataset: 200 images (2.7 min of stimulus) on THINGS-EEG2, 2000 images (27 min) on Alljoined-1.6M, on the four-repetition test.
 
-With limited recording this beats training from nothing on the same images on the realistic test, on both datasets. It does not replace a full recording on THINGS-EEG2, where a person's own 16,540 images win for all 10 people.
+With limited recording this beats training from nothing on the same images on the four-repetition test, on both datasets. It does not replace a full recording on THINGS-EEG2, where a person's own 16,540 images win for all 10 people.
 
 The in-context decoder that the project started with did not work and is not a result of this benchmark.
 
@@ -14,10 +14,10 @@ The in-context decoder that the project started with did not work and is not a r
 
 | Claim | Status | Evidence |
 |---|---|---|
-| New target beats old target with no calibration | Supported on both datasets | Realistic: THINGS 6.38 to 11.82, 10 of 10; Alljoined 1.94 to 2.56, 17 of 19 |
-| Fine-tuning gains from a measurable budget | Supported, budget differs by dataset | THINGS 200 images, Alljoined 2000 images (realistic) |
-| Fine-tuning beats from-scratch on the same images, up to 2000 images | Supported as run on everyone with 1240 steps. Longer training checked on sub-01 only | THINGS realistic 20.15 vs 10.89 at 2000; Alljoined 3.37 vs 1.94 |
-| Fine-tuning beats from-scratch at 5000 images | Realistic test only, on THINGS. Both tests on Alljoined | THINGS realistic 23.82 vs 17.62; averaged 56.60 vs 56.05, no difference |
+| New target beats old target with no calibration | Supported on both datasets | Four-repetition: THINGS 6.38 to 11.82, 10 of 10; Alljoined 1.94 to 2.56, 17 of 19 |
+| Fine-tuning gains from a measurable budget | Supported, budget differs by dataset | THINGS 200 images, Alljoined 2000 images (four-repetition) |
+| Fine-tuning beats from-scratch on the same images, up to 2000 images | Supported as run on everyone with 1240 steps. Longer training checked on sub-01 only | THINGS four-repetition 20.15 vs 10.89 at 2000; Alljoined 3.37 vs 1.94 |
+| Fine-tuning beats from-scratch at 5000 images | Four-repetition test only, on THINGS. Both tests on Alljoined | THINGS four-repetition 23.82 vs 17.62; averaged 56.60 vs 56.05, no difference |
 | Calibration replaces a full recording | **Not supported on THINGS.** Mixed on Alljoined | THINGS 23.82 vs 32.52, 0 of 10 people favour calibration |
 | Correcting only the final embedding helps | **Not supported** | Ridge is below no calibration at every size tested |
 | The gain is specific to the person | Supported | Another person's data and shuffled labels both score far below true calibration |
@@ -31,16 +31,16 @@ The in-context decoder that the project started with did not work and is not a r
 - **Encoder:** NICE-style TSConv, InfoNCE, 40 epochs, 100 Hz, 0-800 ms.
 - **New target:** ViT-H-14 layer 12 and layer 16 patch means, centred on training images, normalised, concatenated (2560-d). **Old target:** final CLIP output (1024-d).
 - **Calibration:** whole-encoder fine-tune, 100 steps, learning rate 1e-4, stopping on a 20% split of the person's own context.
-- **Tests:** 200-way top-1, plain cosine. *Realistic* is 4 repetitions per query, about 4000 queries. *Averaged* is about 80 repetitions per query, 200 queries, the usual benchmark. Chance is 0.5%.
+- **Tests:** 200-way top-1, plain cosine. *Four-repetition* is 4 repetitions per query, about 4000 queries. *Averaged* is about 80 repetitions per query, 200 queries, the usual benchmark. Chance is 0.5%.
 - **Stimulus time:** k images x 4 repetitions x 200 ms. It excludes setup and breaks.
 - **Statistics:** one person is one unit. Seeds and context draws are averaged within a person first. Two-sided Wilcoxon signed-rank, Holm within each family and dataset, pooled across both test protocols. 95% CIs bootstrap over people.
-- **Stability:** on THINGS, realistic top-1 by seed was 11.82, 11.55, 11.81 with no calibration and 23.82, 23.66, 24.07 at k=5000.
+- **Stability:** on THINGS, four-repetition top-1 by seed was 11.82, 11.55, 11.81 with no calibration and 23.82, 23.66, 24.07 at k=5000.
 
 ## Table 1. Calibration budget, THINGS-EEG2 (10 people, 3 seeds)
 
-Gain is against no calibration, in points. Better/worse counts people on the realistic test. With 10 people and 16 tests the smallest possible Holm p is 0.031, so 0.031 is the floor and not a weak result.
+Gain is against no calibration, in points. Better/worse counts people on the four-repetition test. With 10 people and 16 tests the smallest possible Holm p is 0.031, so 0.031 is the floor and not a weak result.
 
-| k | Stimulus | Realistic top-1 [95% CI] | Gain | Better/worse | Holm p | Averaged top-1 [95% CI] | Gain | Holm p |
+| k | Stimulus | Four-repetition top-1 [95% CI] | Gain | Better/worse | Holm p | Averaged top-1 [95% CI] | Gain | Holm p |
 |---|---|---|---|---|---|---|---|---|
 | 0 | 0 | 11.73 [10.29, 13.26] | | | | 28.12 [25.08, 31.43] | | |
 | 25 | 20 s | 11.58 [10.26, 13.05] | -0.15 | 4/6 | 0.645 | 28.07 [25.21, 30.88] | -0.04 | 0.770 |
@@ -52,11 +52,11 @@ Gain is against no calibration, in points. Better/worse counts people on the rea
 | 2000 | 27 min | 20.20 [18.18, 22.28] | +8.47 | 10/0 | 0.031 | 50.63 [48.78, 52.63] | +22.52 | 0.031 |
 | 5000 | 67 min | 23.85 [21.61, 26.19] | +12.13 | 10/0 | 0.031 | 56.18 [54.20, 58.27] | +28.07 | 0.031 |
 
-**Reported budget:** 200 images on the realistic test, 100 on the averaged test.
+**Reported budget:** 200 images on the four-repetition test, 100 on the averaged test.
 
 ## Table 2. Calibration budget, Alljoined-1.6M (19 people, 1 seed)
 
-| k | Stimulus | Realistic top-1 [95% CI] | Gain | Better/worse | Holm p | Averaged top-1 [95% CI] | Gain | Holm p |
+| k | Stimulus | Four-repetition top-1 [95% CI] | Gain | Better/worse | Holm p | Averaged top-1 [95% CI] | Gain | Holm p |
 |---|---|---|---|---|---|---|---|---|
 | 0 | 0 | 2.56 [2.11, 3.02] | | | | 7.58 [6.26, 8.79] | | |
 | 25 | 20 s | 2.47 [2.04, 2.92] | -0.09 | 6/12 | 0.386 | 7.54 [6.26, 8.71] | -0.04 | 1.000 |
@@ -68,25 +68,25 @@ Gain is against no calibration, in points. Better/worse counts people on the rea
 | 2000 | 27 min | 3.37 [2.67, 4.13] | +0.82 | 15/3 | 0.014 | 11.16 [8.71, 13.68] | +3.58 | 0.031 |
 | 5000 | 67 min | 4.20 [3.28, 5.18] | +1.64 | 18/1 | 0.0001 | 14.66 [11.84, 17.58] | +7.08 | 0.002 |
 
-**Reported budget:** 2000 images on the realistic test, 1000 on the averaged test. The small losses at 25 and 50 images do not survive correction.
+**Reported budget:** 2000 images on the four-repetition test, 1000 on the averaged test. The small losses at 25 and 50 images do not survive correction.
 
-The two datasets are described side by side and not tested against each other, because the people, hardware and channel counts all differ. Alljoined is low on an absolute scale. Sub-09 gains nothing even at k=5000 (1.01 to 0.96 realistic), and sub-19 stays near chance (0.65 to 1.18).
+The two datasets are described side by side and not tested against each other, because the people, hardware and channel counts all differ. Alljoined is low on an absolute scale. Sub-09 gains nothing even at k=5000 (1.01 to 0.96 four-repetition), and sub-19 stays near chance (0.65 to 1.18).
 
 ## Table 3. Target, no calibration (seed 0)
 
 | | THINGS old | THINGS new | Alljoined old | Alljoined new |
 |---|---|---|---|---|
-| Realistic top-1 | 6.38 | 11.82 | 1.94 | 2.56 |
+| Four-repetition top-1 | 6.38 | 11.82 | 1.94 | 2.56 |
 | Averaged top-1 | 12.95 | 27.95 | 4.66 | 7.58 |
-| People better, realistic | | 10 of 10 | | 17 of 19 |
+| People better, four-repetition | | 10 of 10 | | 17 of 19 |
 | People better, averaged | | 10 of 10 | | 16 of 19 |
-| Holm p, realistic / averaged | | 0.004 / 0.004 | | 0.0001 / 0.0007 |
+| Holm p, four-repetition / averaged | | 0.004 / 0.004 | | 0.0001 / 0.0007 |
 
-**Descriptive comparison.** On THINGS the target change alone beats 5000 images of calibration on the old target: 11.82 vs 10.82 realistic, 27.95 vs 24.75 averaged. On Alljoined they are similar: 2.56 vs 2.72 realistic, 7.58 vs 7.00 averaged.
+**Descriptive comparison.** On THINGS the target change alone beats 5000 images of calibration on the old target: 11.82 vs 10.82 four-repetition, 27.95 vs 24.75 averaged. On Alljoined they are similar: 2.56 vs 2.72 four-repetition, 7.58 vs 7.00 averaged.
 
 ## Table 4. Fine-tuning vs a person's own data alone (seed 0, same images)
 
-Realistic / averaged top-1. "Planned" is 1240 gradient steps. "Long" is 6200 steps and is post hoc.
+Four-repetition / averaged top-1. "Planned" is 1240 gradient steps. "Long" is 6200 steps and is post hoc.
 
 | Images | Stimulus | THINGS fine-tune | THINGS planned | THINGS long | Alljoined fine-tune | Alljoined planned | Alljoined long |
 |---|---|---|---|---|---|---|---|
@@ -99,7 +99,7 @@ Realistic / averaged top-1. "Planned" is 1240 gradient steps. "Long" is 6200 ste
 
 **Post hoc tests, fine-tune at k=5000 against:**
 
-| Compared with | THINGS realistic | THINGS averaged | Alljoined realistic | Alljoined averaged |
+| Compared with | THINGS four-repetition | THINGS averaged | Alljoined four-repetition | Alljoined averaged |
 |---|---|---|---|---|
 | Long, k=5000 | +6.20, 10/0, p=0.012 | +0.55, 6/4, p=0.846 | +2.07, 19/0, p<0.0001 | +5.53, 17/2, p=0.001 |
 | Long, all images | -8.69, 0/10, p=0.012 | -13.70, 0/10, p=0.012 | -0.07, 12/7, p=1.000 | -1.97, 5/12, p=0.093 |
@@ -107,40 +107,52 @@ Realistic / averaged top-1. "Planned" is 1240 gradient steps. "Long" is 6200 ste
 
 **How to read this honestly:**
 - **The planned comparison understated own-data training on THINGS.** Five times the steps moved all-image training from 22.43 / 47.65 to 32.52 / 70.30. Any statement about the within-person ceiling must use the long runs.
-- **Longer training did not help everywhere.** On Alljoined it lowered realistic accuracy (k=5000: 3.21 to 2.13, 0 of 19 improved; all images: 4.77 to 4.27), and also the averaged test at k=5000 (10.26 to 9.13, not significant). No single step count is best for own-data training on both datasets, so neither number is a tuned ceiling.
-- **Convergence, sub-01 only:** 12,400 steps gave 76.5 / 30.73 on all images against 76.5 / 30.63 at 6200 (averaged/realistic), and 58.5 / 14.92 at k=5000 against 60.5 / 16.78.
-- **Sizes not rerun:** k=1000 and 2000 were checked with long training on sub-01 only (22.5 / 5.38 and 41.0 / 9.32, averaged/realistic), both far below fine-tuning. That rests on one person.
+- **Longer training did not help everywhere.** On Alljoined it lowered four-repetition accuracy (k=5000: 3.21 to 2.13, 0 of 19 improved; all images: 4.77 to 4.27), and also the averaged test at k=5000 (10.26 to 9.13, not significant). No single step count is best for own-data training on both datasets, so neither number is a tuned ceiling.
+- **Convergence, sub-01 only:** 12,400 steps gave 76.5 / 30.73 on all images against 76.5 / 30.63 at 6200 (averaged/four-repetition), and 58.5 / 14.92 at k=5000 against 60.5 / 16.78.
+- **Sizes not rerun:** k=1000 and 2000 were checked with long training on sub-01 only (22.5 / 5.38 and 41.0 / 9.32, averaged/four-repetition), both far below fine-tuning. That rests on one person.
 - **Fine-tuning may also be under-trained.** Its best step was the last one in 100% of THINGS runs at k=1000 and above. Its settings were chosen on sub-01, where more steps or a higher learning rate were worse or about equal.
 
 ## Table 5. Scoring with no calibration, new target (all seeds)
 
 Transductive rules need every test query at once, so they are kept apart. None of these was used for a claim.
 
-| Scoring | Needs | THINGS realistic | THINGS averaged | Alljoined realistic | Alljoined averaged |
+| Scoring | Needs | THINGS four-repetition | THINGS averaged | Alljoined four-repetition | Alljoined averaged |
 |---|---|---|---|---|---|
 | Cosine | Nothing | 11.73 | 28.12 | 2.56 | 7.58 |
 | Bank CSLS | Unlabelled EEG, 16,540 images | 13.14 | 35.58 | 2.53 | 9.18 |
 | Bank CSLS, 500 | Unlabelled EEG, 500 images | 13.17 | 35.13 | 2.59 | 9.24 |
 | CSLS | All test queries | 13.02 | 39.20 | 2.54 | 10.21 |
-| Centred CSLS | All test queries | 12.26 | 35.17 | 2.13 | 7.18 |
+| Centred CSLS | All test queries | 12.27 | 35.17 | 2.13 | 7.18 |
 | Procrustes-MNN | All test queries | 9.86 | 30.58 | 1.81 | 6.05 |
 
 - A bank of only 500 unlabelled images does as well as the full one (THINGS averaged: 35.13, 36.00, 35.75, 35.58 for 500, 2000, 5000, all).
-- On THINGS realistic, the bank gain (+1.41) is about what 200 labelled images buy (+1.40). This was not tested.
-- The bank gives nothing on Alljoined realistic.
+- On THINGS four-repetition, the bank gain (+1.41) is about what 200 labelled images buy (+1.40). This was not tested.
+- The bank gives nothing on Alljoined four-repetition.
 - Procrustes-MNN is a simplified relative of SCORE, not a reimplementation.
+
+**Labels against a bank of the same images (post hoc, family P4, `tests_posthoc_{dataset}.csv`).** Fine-tuning minus bank, four-repetition test. THINGS: k=500 +1.70 (8/2, p=0.074), k=2000 +6.96 (10/0, p=0.012), k=5000 +10.65 (10/0, p=0.012). Alljoined: k=500 +0.13 (11/8, p=0.625), k=2000 +0.84 (16/3, p=0.001), k=5000 +1.65 (18/1, p<0.001).
+
+**Who gains (post hoc, unadjusted, `predictors_{dataset}.csv`).** Spearman between accuracy with no calibration and gain at k=5000. Four-repetition: THINGS 0.406 (p=0.244), Alljoined 0.665 (p=0.002). Averaged on THINGS: -0.894 (p<0.001). Gain contains the starting accuracy, so these are partly arithmetic.
+
+**One repetition per query (post hoc, after review; `onerep_{dataset}.csv`, `tests_onerep_{dataset}.csv`, seed 0, draw 0).** Top-1 with no calibration: THINGS 4.71, Alljoined 1.40. Gain over no calibration, Holm within this family: THINGS k=200 +0.18 (6/4, p=0.275), k=1000 +1.34 (10/0, p=0.012), k=5000 +3.72 (10/0, p=0.012); Alljoined k=200 -0.07 (3/16, p=0.038), k=1000 +0.13 (13/6, p=0.116), k=5000 +0.56 (18/1, p<0.0001). The same rerun reproduced every stored seed-0 four-repetition score exactly (116 person-size pairs, largest difference 0.00 points; `numbers.json`).
+
+**Cross-session calibration (post hoc, after the second review; `sessions_{dataset}.csv`, `tests_sessions_{dataset}.csv`, seed 0, draw 0).** Four-repetition queries from test trials of sessions 3-4; fine-tuning on the same k images averaged over their two early-session (1-2) or two late-session (3-4) repetitions. THINGS: no calibration 11.34; k=1000 early 14.68, late 15.73; k=2000 early 17.15, late 18.66. Early-session calibration gained at both sizes (10/10, Holm p=0.012) and kept 76% and 79% of the same-session gain; the late-minus-early gap (1.05 and 1.51) survived correction (9/1 and 10/0, p=0.012). Alljoined: no calibration 2.57; k=5000 early 3.31 (+0.73, 13/6, Holm p=0.099), late 3.58 (+1.01, 15/4, p=0.008); smaller k did not gain. Both datasets were whitened per session by their authors, so the gaps are a lower bound for a fully prospective session. THINGS-EEG2 session labels are reconstructed from the authors' preprocessing code (fixed shuffle seed 20200220); Alljoined labels come from the released metadata.
+
+**Neighbour control (Alljoined, post hoc after the third review; `neighbour_ranks_alljoined.csv`, `tests_neighbour_ranks_alljoined.csv`, seed 0, no calibration).** For each single test trial, the gallery image shown at lag -2, -1, +1 or +2 in the same sequence, if eligible (inside the sequence, a gallery image, not the shown image): 94.5% of trials at lag +-1, 89.5% at +-2. Mean percentile among the non-target gallery images (50 = no preference) against one matched random non-target per trial, Holm over the four lags: lag -1 45.76 vs 50.00 (0/19 above, p<0.001), lag +1 43.62 vs 50.00 (0/19, p<0.001), lag -2 50.14 vs 50.00 (11/19, p=0.374), lag +2 49.34 vs 50.01 (2/19, p<0.001). Target-space cosine between neighbour and shown image 0.012, the same as over all gallery pairs (0.012). The shown image's own percentile is 61.65. The first version of this control (top-1 only, `neighbours_alljoined.csv`: 0.34% and 0.29% against 0.5% chance) used metadata row labels as positions, which shifted a few neighbours for participant 6; it is kept as stored but no longer reported.
+
+**Shape of the curves (post hoc; `efficiency_summary_{dataset}.csv`).** Slope of four-repetition top-1 against log2 k for k >= 200: THINGS +2.37 points per doubling [2.15, 2.60], 10/10 positive; Alljoined +0.37 [0.26, 0.49], 19/19. No THINGS person's quadratic fit bent down, so no plateau was observed within the measured range; this does not support extrapolation beyond 5000 images. Calibration on 5000 images reached 73.5% [71.0, 75.7] of the full-recording own-data accuracy on THINGS.
 
 ## Embedding-level correction
 
-Honest ridge, with its setting chosen by leave-one-out on the context, sits below no calibration at every size on both datasets (THINGS realistic 6.48 to 10.64, Alljoined realistic 1.35 to 2.39). kNN is also below no calibration at every size. Fine-tuning beats ridge at every k (all Holm p at most 0.027).
+Honest ridge, with its setting chosen by leave-one-out on the context, sits below no calibration at every size on both datasets (THINGS four-repetition 6.48 to 10.64, Alljoined four-repetition 1.35 to 2.39). kNN is also below no calibration at every size. Fine-tuning beats ridge at every k (all Holm p at most 0.027).
 
 Even picking the ridge setting in hindsight, using the test set, adds little:
 
 | | No calibration | k=1000 | k=5000 | All 16,540 |
 |---|---|---|---|---|
-| THINGS realistic | 11.73 | 12.22 | 12.92 | 13.71 |
+| THINGS four-repetition | 11.73 | 12.22 | 12.92 | 13.71 |
 | THINGS averaged | 28.12 | 29.13 | 30.18 | 30.80 |
-| Alljoined realistic | 2.56 | 2.86 | 3.11 | 3.32 |
+| Alljoined four-repetition | 2.56 | 2.86 | 3.11 | 3.32 |
 | Alljoined averaged | 7.58 | 8.82 | 9.05 | 9.66 |
 
 So the gain lives in the encoder, not the final embedding. This is the indirect evidence against in-context decoding on embeddings.
@@ -149,7 +161,7 @@ Ridge at k=25 scores higher than at k=50-100 on both datasets. I did not investi
 
 ## Controls (seed 0)
 
-| | THINGS realistic | THINGS averaged | Alljoined realistic | Alljoined averaged |
+| | THINGS four-repetition | THINGS averaged | Alljoined four-repetition | Alljoined averaged |
 |---|---|---|---|---|
 | k=1000 true | 17.18 | 47.00 | 2.89 | 10.24 |
 | k=1000 shuffled labels | 5.77 | 12.35 | 1.77 | 5.37 |
@@ -196,7 +208,7 @@ Ridge at k=25 scores higher than at k=50-100 on both datasets. I did not investi
 | Frontal | 27.60 | 7.24 |
 | Temporal L / R | 26.95 / 25.75 | no such group |
 
-**Time, realistic test, points lost when one window is blanked, new target:**
+**Time, four-repetition test, points lost when one window is blanked, new target:**
 
 | Window (ms) | 0-100 | 100-200 | 200-300 | 300-400 | 400-600 | 600-800 |
 |---|---|---|---|---|---|---|
@@ -210,8 +222,8 @@ Ridge at k=25 scores higher than at k=50-100 on both datasets. I did not investi
 ## Sensitivity to earlier looks at the data
 
 - **Flaw in the plan.** Removing subs 1 and 10 leaves 8 people. The smallest possible Wilcoxon p is then 0.0078, and Holm over the 16 budget tests puts the smallest corrected p at 0.125. So the planned test **cannot** reach significance at any k. I did not change the correction after seeing this. The target test is unaffected (family of 2, Holm p=0.016).
-- **Without subs 1 and 10 (8 people), realistic:** target +5.39, 8 of 8. Gains: k=200 +1.51 (7 of 8), k=500 +3.20, k=1000 +5.57, k=5000 +12.23 (8 of 8 from k=500). These match the full group.
-- **Never-inspected subs 6-9 (4 people), realistic:** no calibration 12.30, target +6.34, k=200 +1.82, k=5000 +13.20, all 4 of 4. No sign that earlier looks inflated the result. Four people cannot give a significant test (smallest p 0.125).
+- **Without subs 1 and 10 (8 people), four-repetition:** target +5.39, 8 of 8. Gains: k=200 +1.51 (7 of 8), k=500 +3.20, k=1000 +5.57, k=5000 +12.23 (8 of 8 from k=500). These match the full group.
+- **Never-inspected subs 6-9 (4 people), four-repetition:** no calibration 12.30, target +6.34, k=200 +1.82, k=5000 +13.20, all 4 of 4. No sign that earlier looks inflated the result. Four people cannot give a significant test (smallest p 0.125).
 - **Alljoined** played no part in choosing the target or settings. Only sub-01 had been looked at.
 
 ## Comparison with published work
@@ -247,6 +259,7 @@ These figures come from an earlier literature review. They use different preproc
 
 | File | Shows | Caption note |
 |---|---|---|
+| `fig_benchmark` | One fold of the benchmark | Diagram, no data |
 | `fig_calibration_curves` | Accuracy against budget, both tests, both datasets | Shading is the 95% CI over people. Hollow triangle and dotted line are post hoc |
 | `fig_target_comparison` | Each person, old vs new target | Blue improved, orange got worse, black is the mean |
 | `fig_person_gain` | Each person's gain against k | Shows people who do not gain |

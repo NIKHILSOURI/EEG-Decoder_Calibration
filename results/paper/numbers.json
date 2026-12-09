@@ -10,6 +10,9 @@
   "reps_per_query": 4,
   "budget_rep": 200,
   "budget_avg": 100,
+  "onerep_people": 10,
+  "rerun_checked": 40,
+  "rerun_max_abs_diff_points": 0.0,
   "budget_rep_without_looked_at": null,
   "holm_floor_without_looked_at": 0.125
  },
@@ -21,6 +24,9 @@
   "n_results": 19,
   "reps_per_query": 4,
   "budget_rep": 2000,
-  "budget_avg": 1000
+  "budget_avg": 1000,
+  "onerep_people": 19,
+  "rerun_checked": 76,
+  "rerun_max_abs_diff_points": 0.0
  }
 }

@@ -1,0 +1,41 @@
+{
+ "subject": 4,
+ "dataset": "things_eeg2",
+ "cross_session": {
+  "n_queries": 2000,
+  "none": {
+   "top1": 0.087,
+   "top5": 0.267,
+   "mean_rank": 28.585
+  },
+  "by_k": {
+   "1000": {
+    "n_images": 1000,
+    "early": {
+     "top1": 0.1395,
+     "top5": 0.361,
+     "mean_rank": 20.206
+    },
+    "late": {
+     "top1": 0.1355,
+     "top5": 0.363,
+     "mean_rank": 22.0695
+    }
+   },
+   "2000": {
+    "n_images": 2000,
+    "early": {
+     "top1": 0.1565,
+     "top5": 0.3905,
+     "mean_rank": 18.58
+    },
+    "late": {
+     "top1": 0.1715,
+     "top5": 0.4165,
+     "mean_rank": 17.6705
+    }
+   }
+  }
+ },
+ "seconds": 46.0
+}

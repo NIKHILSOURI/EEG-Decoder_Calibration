@@ -16,6 +16,8 @@ Runs for the extras seeds only:
 Leakage rules: the held-out person contributes nothing to the encoder or the normalisation, the context comes
 only from their training images, and test images are only ever queries and gallery. Contexts are nested:
 for one draw, the k=50 images are also part of k=100.
+
+Paper: Sections 3.2-3.4 (protocol, targets, calibration and comparisons).
 """
 from __future__ import annotations
 

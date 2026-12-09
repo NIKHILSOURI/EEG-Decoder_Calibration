@@ -1,4 +1,5 @@
-"""Statistics and tables for the calibration benchmark, following results/bench/ANALYSIS_PLAN.md.
+"""Statistics and tables for the calibration benchmark, following results/bench/ANALYSIS_PLAN.md
+(paper Section 3.5; Tables 1-3 and the numbers in Section 4).
 
 One person is the unit of analysis: seeds and context draws are averaged within a person before any test.
 Writes CSV and LaTeX tables plus numbers.json to the output folder.
@@ -10,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.stats import wilcoxon
+from scipy.stats import spearmanr, wilcoxon
 
 from src.stats.tests import bootstrap_ci, holm, rank_biserial
 from src.utils import load_json, save_json
@@ -68,6 +69,104 @@ def window_table(posthoc: list[dict]) -> pd.DataFrame:
     rows = [{"subject": r["subject"], "model": model, "protocol": proto, "window": w, "full": e["full"], "without": v, "lost": e["full"] - v}
             for r in posthoc for model, b in r["without_window"].items() for proto, e in b.items() for w, v in e["without"].items()]
     return pd.DataFrame(rows)
+
+
+def load_onerep(root: str | Path, dataset: str, quick: bool = False) -> list[dict]:
+    files = sorted(glob.glob(str(Path(root) / "posthoc_onerep" / f"{dataset}_sub-*.json")))
+    return [load_json(f) for f in files if quick or not f.endswith("_quick.json")]
+
+
+def onerep_table(onerep: list[dict]) -> pd.DataFrame:
+    """Post hoc: one-repetition queries (and the 4-repetition and averaged tests again) at k = 0, 200, 1000, 5000, seed 0, draw 0."""
+    return pd.DataFrame([{"subject": r["subject"], "k": int(k), "test": t, **v} for r in onerep for k, by in r["scores"].items() for t, v in by.items()])
+
+
+def onerep_tests(onerep: list[dict]) -> pd.DataFrame:
+    t = onerep_table(onerep)
+    rows = []
+    for test in ("one", "rep"):
+        g = t[t.test == test].pivot(index="subject", columns="k", values="top1")
+        for k in [c for c in g.columns if c != 0]:
+            rows.append({"family": "P5_one_rep", "test": test, "k": k, "label": "fine-tune vs no calibration", **paired(g[k], g[0])})
+    out = pd.DataFrame(rows)
+    out["p_holm"] = holm(out.p.to_numpy()) if len(out) else []
+    return out
+
+
+def load_sessions(root: str | Path, dataset: str, quick: bool = False) -> list[dict]:
+    files = sorted(glob.glob(str(Path(root) / "posthoc_sessions" / f"{dataset}_sub-*.json")))
+    return [load_json(f) for f in files if quick or not f.endswith("_quick.json")]
+
+
+def sessions_table(sess: list[dict]) -> pd.DataFrame:
+    """Post hoc: 4-repetition queries from the late sessions; fine-tuning on early- or late-session repetitions of the same images."""
+    rows = []
+    for r in sess:
+        cs = r["cross_session"]
+        rows.append({"subject": r["subject"], "k": 0, "calibration": "none", "top1": cs["none"]["top1"], "n_queries": cs["n_queries"]})
+        for k, v in cs["by_k"].items():
+            for c in ("early", "late"):
+                rows.append({"subject": r["subject"], "k": int(k), "calibration": c, "top1": v[c]["top1"], "n_images": v["n_images"]})
+    return pd.DataFrame(rows)
+
+
+def session_tests(sess: list[dict]) -> pd.DataFrame:
+    t = sessions_table(sess)
+    none = t[t.calibration == "none"].set_index("subject").top1
+    rows = []
+    for k in sorted(t[t.k > 0].k.unique()):
+        g = t[t.k == k].pivot(index="subject", columns="calibration", values="top1")
+        rows.append({"family": "P6_sessions", "k": k, "label": "early sessions vs no calibration", **paired(g["early"], none)})
+        rows.append({"family": "P6_sessions", "k": k, "label": "late sessions vs no calibration", **paired(g["late"], none)})
+        rows.append({"family": "P6_sessions", "k": k, "label": "late vs early sessions", **paired(g["late"], g["early"])})
+    out = pd.DataFrame(rows)
+    out["p_holm"] = holm(out.p.to_numpy()) if len(out) else []
+    return out
+
+
+def neighbour_table(sess: list[dict]) -> pd.DataFrame:
+    return pd.DataFrame([{"subject": r["subject"], "which": w, "top1": v["top1"], "n": v["n"]} for r in sess if "neighbours" in r for w, v in r["neighbours"].items()])
+
+
+def neighbour_tests(sess: list[dict], chance: float = 1 / 200) -> pd.DataFrame:
+    t = neighbour_table(sess)
+    rows = []
+    for w in ("previous", "next", "own"):
+        g = t[t.which == w].set_index("subject").top1
+        rows.append({"which": w, **paired(g, pd.Series(chance, index=g.index))})
+    return pd.DataFrame(rows)
+
+
+def load_neighbour_ranks(root: str | Path, dataset: str) -> list[dict]:
+    return [load_json(f) for f in sorted(glob.glob(str(Path(root) / "posthoc_neighbours" / f"{dataset}_sub-*.json")))]
+
+
+def neighbour_rank_table(nr: list[dict]) -> pd.DataFrame:
+    """Post hoc, third review: per person and lag, eligibility counts and neighbour vs matched random non-target scores."""
+    rows = []
+    for r in nr:
+        for lag in ("-2", "-1", "1", "2"):
+            v = r[lag]
+            rows.append({"subject": r["subject"], "lag": int(lag), "n_trials": r["n_trials"], **v["counts"],
+                         "eligible_rate": v["n"] / r["n_trials"],
+                         **{m: v.get(m, float("nan")) for m in ("nb_pct", "rand_pct", "nb_z", "rand_z", "nb_top1", "rand_top1", "target_cos")},
+                         "target_cos_all_pairs": r.get("target_cos_all_pairs", float("nan")),
+                         "own_top1": r["own"]["top1"], "own_pct": r["own"]["pct"]})
+    return pd.DataFrame(rows)
+
+
+def neighbour_rank_tests(nr: list[dict]) -> pd.DataFrame:
+    """Neighbour percentile against the matched random non-target, paired by person; Holm over the four lags (family P8).
+    Percentiles are reported x100 (50 = no preference), like the other paired tests."""
+    t = neighbour_rank_table(nr)
+    rows = []
+    for lag in (-2, -1, 1, 2):
+        g = t[t.lag == lag].set_index("subject")
+        rows.append({"family": "P8_neighbour_rank", "lag": lag, "label": "neighbour vs matched random non-target percentile",
+                     **paired(g.nb_pct, g.rand_pct)})
+    out = pd.DataFrame(rows)
+    out["p_holm"] = holm(out.p.to_numpy())
+    return out
 
 
 def person_scores(df: pd.DataFrame, target="new", method="finetune", scoring="cos", protocol="rep", k=None,
@@ -151,6 +250,11 @@ def posthoc_tests(df: pd.DataFrame, posthoc: list[dict]) -> pd.DataFrame:
         # more steps lowered from-scratch on Alljoined, so compare with the planned run on all images as well
         add("P1_long_scratch", proto, int(df[df.method == "scratch"].k.max()), f"fine-tune at {top} vs planned from scratch at k", tuned,
             person_scores(df, method="scratch", protocol=proto, k=int(df[df.method == "scratch"].k.max())))
+        # labelled against unlabelled data at the same recording: fine-tune on k images, bank of the same k images
+        for k in sorted(df[df.method == "finetune"].k.unique()):
+            if ((df.scoring == f"bank_{k}") & (df.method == "zero_shot")).any():
+                add("P4_labels", proto, k, "fine-tune vs bank of the same size", person_scores(df, method="finetune", protocol=proto, k=k, draws=[0]),
+                    person_scores(df, method="zero_shot", scoring=f"bank_{k}", protocol=proto))
     w = window_table(posthoc)
     for (proto, name), g in w[w.model == "new"].groupby(["protocol", "window"]):
         g = g.set_index("subject")
@@ -160,6 +264,50 @@ def posthoc_tests(df: pd.DataFrame, posthoc: list[dict]) -> pd.DataFrame:
     for _, idx in out.groupby("family").groups.items():
         out.loc[idx, "p_holm"] = holm(out.loc[idx, "p"].to_numpy())
     return out
+
+
+def gain_predictors(df: pd.DataFrame) -> pd.DataFrame:
+    """Post hoc and descriptive: does a person's accuracy with no calibration go with their gain from fine-tuning?"""
+    rows = []
+    for proto in ("rep", "avg"):
+        zero = person_scores(df, method="zero_shot", protocol=proto)
+        for k in sorted(df[df.method == "finetune"].k.unique()):
+            gain = person_scores(df, method="finetune", protocol=proto, k=k) - zero
+            r = spearmanr(zero, gain[zero.index])
+            rows.append({"protocol": proto, "k": k, "n": len(zero), "spearman": r.statistic, "p": r.pvalue})
+    return pd.DataFrame(rows)
+
+
+def efficiency_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Post hoc summary of each person's curve: the gain per doubling of calibration images (least-squares slope of
+    top-1 against log2 k for k >= 200, all seeds and draws), and the curvature of a quadratic in log2 k (a negative
+    value would mean the curve is bending towards a plateau)."""
+    rows = []
+    for proto in ("rep", "avg"):
+        f = df[(df.target == "new") & (df.scoring == "cos") & (df.method == "finetune") & (df.protocol == proto)].groupby(["subject", "k"]).top1.mean().unstack() * 100
+        ks = [k for k in f.columns if k >= 200]
+        if len(ks) < 3:                     # too few sizes to fit a curve (smoke tests use tiny k)
+            continue
+        x = np.log2(ks)
+        for s_, r in f[ks].iterrows():
+            rows.append({"protocol": proto, "subject": s_, "slope_per_doubling": np.polyfit(x, r.values, 1)[0], "curvature": np.polyfit(x, r.values, 2)[0]})
+    return pd.DataFrame(rows)
+
+
+def efficiency_summary(eff: pd.DataFrame, per_person: pd.DataFrame | None = None) -> pd.DataFrame:
+    rows = []
+    if eff.empty:
+        return pd.DataFrame()
+    for proto, g in eff.groupby("protocol"):
+        lo, hi = bootstrap_ci(g.slope_per_doubling.to_numpy())
+        row = {"protocol": proto, "slope_mean": g.slope_per_doubling.mean(), "slope_ci_lo": lo, "slope_ci_hi": hi,
+               "slope_positive": int((g.slope_per_doubling > 0).sum()), "n": len(g), "curvature_negative": int((g.curvature < 0).sum())}
+        if per_person is not None and f"{proto}_scratch_long_all" in per_person:
+            ratio = (per_person[f"{proto}_new_k5000"] / per_person[f"{proto}_scratch_long_all"]).to_numpy()
+            a, b = bootstrap_ci(ratio)
+            row.update(share_of_full_long=ratio.mean(), share_ci_lo=a, share_ci_hi=b)
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def control_table(results: list[dict], subjects=None) -> pd.DataFrame:
@@ -300,9 +448,38 @@ def report(root: str | Path, out: str | Path, datasets=("things_eeg2", "alljoine
                 per_person[f"{p}_scratch_long_all"] = 100 * person_scores(df, method="scratch_long", protocol=p, k=int(df[df.method == "scratch_long"].k.max()))
             posthoc_tests(df, posthoc).to_csv(tdir / f"tests_posthoc_{ds}.csv", index=False)
             window_table(posthoc).to_csv(tdir / f"windows_{ds}.csv", index=False)
+            gain_predictors(df).to_csv(tdir / f"predictors_{ds}.csv", index=False)
         per_person.round(2).to_csv(tdir / f"per_person_{ds}.csv")
+        sess = load_sessions(root, ds, quick)
+        if sess:
+            sessions_table(sess).to_csv(tdir / f"sessions_{ds}.csv", index=False)
+            session_tests(sess).to_csv(tdir / f"tests_sessions_{ds}.csv", index=False)
+            if any("neighbours" in r for r in sess):
+                neighbour_table(sess).to_csv(tdir / f"neighbours_{ds}.csv", index=False)
+                neighbour_tests(sess).to_csv(tdir / f"tests_neighbours_{ds}.csv", index=False)
+        nr = load_neighbour_ranks(root, ds)
+        if nr:
+            neighbour_rank_table(nr).to_csv(tdir / f"neighbour_ranks_{ds}.csv", index=False)
+            neighbour_rank_tests(nr).to_csv(tdir / f"tests_neighbour_ranks_{ds}.csv", index=False)
+        eff = efficiency_table(df)
+        eff.to_csv(tdir / f"efficiency_{ds}.csv", index=False)
+        efficiency_summary(eff, per_person if posthoc else None).to_csv(tdir / f"efficiency_summary_{ds}.csv", index=False)
+        onerep = load_onerep(root, ds, quick)
+        if onerep:
+            ot = onerep_table(onerep)
+            ot.to_csv(tdir / f"onerep_{ds}.csv", index=False)
+            onerep_tests(onerep).to_csv(tdir / f"tests_onerep_{ds}.csv", index=False)
+            # the rerun repeats seed 0, draw 0 of the stored runs, so its 4-repetition scores check reproducibility
+            stored = df[(df.seed == 0) & (df.draw == 0) & (df.scoring == "cos") & (df.protocol == "rep") & (df.target == "new") & df.method.isin(["zero_shot", "finetune"])]
+            stored = stored.set_index(["subject", "k"]).top1
+            again = ot[ot.test == "rep"].set_index(["subject", "k"]).top1
+            common = again.index.intersection(stored.index)
+            n_rerun = {"onerep_people": int(ot.subject.nunique()), "rerun_checked": int(len(common)),
+                       "rerun_max_abs_diff_points": float(100 * (again[common] - stored[common]).abs().max()) if len(common) else None}
+        else:
+            n_rerun = {}
         n = {"n_people": int(df.subject.nunique()), "seeds": sorted(int(s) for s in df.seed.unique()), "n_results": len(results), "reps_per_query": reps,
-             "budget_rep": budget(tests, "rep"), "budget_avg": budget(tests, "avg")}
+             "budget_rep": budget(tests, "rep"), "budget_avg": budget(tests, "avg"), **n_rerun}
         if ds in LOOKED_AT and df.subject.nunique() > len(LOOKED_AT[ds]) + 1:
             keep = [s for s in df.subject.unique() if s not in LOOKED_AT[ds]]
             sens = planned_tests(df, results, keep)

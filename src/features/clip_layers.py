@@ -4,6 +4,8 @@ Output: data/cache/clip_layers/{dataset}/L{n}_{cls|mean}.npy  [16740, 1280] floa
 
 Usage:
     python -m src.features.clip_layers --dataset things_eeg2
+
+Paper: Section 3.3. Layer L is the output of transformer block L, counted from 1.
 """
 from __future__ import annotations
 

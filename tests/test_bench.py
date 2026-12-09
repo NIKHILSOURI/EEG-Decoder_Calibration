@@ -123,6 +123,21 @@ def test_posthoc_person_reaches_the_report(fake, tmp_path):
     assert (tmp_path / "paper" / "figures" / "fig_time_windows.pdf").exists()
 
 
+def test_one_rep_rerun_matches_the_stored_run(fake, tmp_path):
+    from src.bench_posthoc import one_rep_person
+    from src.stats.bench import load_onerep, onerep_table, report
+
+    root, over = fake
+    torch.set_num_threads(4)
+    for s in (1, 2):
+        run_and_save("things_eeg2", s, 0, tmp_path, quick=True, device=torch.device("cpu"), config_overrides=over)
+        one_rep_person("things_eeg2", s, tmp_path, quick=True, device=torch.device("cpu"), config_overrides=over, ks=[25])
+    t = onerep_table(load_onerep(tmp_path, "things_eeg2", quick=True))
+    assert {"one", "rep", "avg"} == set(t.test) and set(t.k) == {0, 25}
+    n = report(tmp_path, tmp_path / "paper", datasets=("things_eeg2",), quick=True)["things_eeg2"]
+    assert n["rerun_checked"] == 4 and n["rerun_max_abs_diff_points"] < 1e-9
+
+
 def test_contexts_are_nested_and_from_training_images(fake, tmp_path):
     root, over = fake
     f = BenchFold("things_eeg2", 1, 3, tmp_path, quick=True, device=torch.device("cpu"), config_overrides=over)
@@ -134,3 +149,41 @@ def test_contexts_are_nested_and_from_training_images(fake, tmp_path):
     other = BenchFold("things_eeg2", 1, 4, tmp_path, quick=True, device=torch.device("cpu"), config_overrides=over)
     other.setup()
     assert not np.array_equal(f.context(25, 0), other.context(25, 0))
+
+
+def test_session_split_and_matched_averages():
+    from types import SimpleNamespace
+
+    from src.bench_sessions import THINGS_LATE_TEST, average_subset, sessions
+
+    assert len(set(THINGS_LATE_TEST)) == 40 and min(THINGS_LATE_TEST) >= 0 and max(THINGS_LATE_TEST) < 80
+    held = SimpleNamespace(train_eeg=np.zeros((16540 * 4, 1, 1)), train_img=np.repeat(np.arange(16540), 4),
+                           test_trials_img=np.repeat(np.arange(16540, 16740), 80))
+    late_tr, late_te = sessions("things_eeg2", 1, held)
+    assert late_tr[:8].tolist() == [True, False, True, False] * 2 and late_tr.mean() == 0.5 and late_te.sum() == 200 * 40
+    x = np.arange(12, dtype=np.float32).reshape(6, 1, 2)
+    img = np.array([5, 5, 7, 7, 9, 9])
+    late = np.array([True, False, True, False, False, False])
+    xe, ie = average_subset(x, img, ~late, np.array([5, 7, 9]))
+    xl, il = average_subset(x, img, late, np.array([5, 7, 9]))
+    assert ie.tolist() == [5, 7, 9] and il.tolist() == [5, 7]          # image 9 has no late repetition
+    assert np.allclose(xe[2], x[4:6].mean(0)) and np.allclose(xl[0], x[0])
+
+
+def test_neighbour_ranks_prefers_planted_neighbour():
+    """A neighbour the scores lean towards must rank above the random non-target, and one they ignore must not."""
+    import numpy as np
+    from src.bench_neighbours import neighbour_ranks
+    rng = np.random.default_rng(0)
+    n, g = 4000, 50
+    S = rng.normal(size=(n, g))
+    own = rng.integers(g, size=n)
+    nb_idx = (own + 1) % g
+    S[np.arange(n), nb_idx] += 1.0                        # lag +1 is favoured
+    other = (own + 7) % g                                 # lag -1 is not
+    codes = np.zeros(n, dtype=int)
+    codes[:100] = 1                                       # a few boundaries
+    out = neighbour_ranks(S, own, {1: (codes, nb_idx), -1: (np.zeros(n, dtype=int), other)}, seed=1)
+    assert out["1"]["n"] == n - 100 and out["1"]["counts"]["boundary"] == 100
+    assert out["1"]["nb_pct"] > 0.7 > out["1"]["rand_pct"]
+    assert abs(out["-1"]["nb_pct"] - 0.5) < 0.03 and abs(out["-1"]["rand_pct"] - 0.5) < 0.03

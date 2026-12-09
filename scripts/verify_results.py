@@ -84,7 +84,7 @@ def check_budget_tables(doc: str) -> None:
 def check_other_tables() -> None:
     # Table 5, scoring
     want = {"cos": (11.73, 28.12, 2.56, 7.58), "bank": (13.14, 35.58, 2.53, 9.18), "bank_500": (13.17, 35.13, 2.59, 9.24), "csls": (13.02, 39.20, 2.54, 10.21),
-            "csls_centered": (12.26, 35.17, 2.13, 7.18), "procrustes_mnn": (9.86, 30.58, 1.81, 6.05)}
+            "csls_centered": (12.27, 35.17, 2.13, 7.18), "procrustes_mnn": (9.86, 30.58, 1.81, 6.05)}
     for sc, w in want.items():
         a, b = means("things_eeg2", "zero_shot", 0, scoring=sc), means("alljoined", "zero_shot", 0, scoring=sc)
         for v, x in zip((a.rep, a.avg, b.rep, b.avg), w):

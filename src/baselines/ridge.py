@@ -12,6 +12,8 @@ prediction is to its own image than to the other context images. (Squared error 
 reward shifting every prediction towards the mean CLIP vector, which lowers error but
 destroys retrieval.) `batched_ridge` is the same identity-prior estimator for a batch
 of episodes; the ICL decoder uses it as a closed-form readout of its context.
+
+Paper: Section 3.4 (embedding corrections).
 """
 from __future__ import annotations
 

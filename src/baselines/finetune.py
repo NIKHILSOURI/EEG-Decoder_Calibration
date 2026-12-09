@@ -4,6 +4,8 @@ Loss: symmetric InfoNCE among context pairs + cosine regression. BatchNorm stati
 are frozen (batches of k <= 200 are too small to re-estimate them). With k >= 10 a
 20% split of the context is held out for early stopping, then the selected weights
 are used; with k < 10 the final weights are used.
+
+Paper: Section 3.4 (fine-tuning).
 """
 from __future__ import annotations
 

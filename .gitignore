@@ -26,3 +26,15 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/main.pdf
 paper/ReproducibilityChecklist.pdf
+paper/supplement.pdf
+*_overleaf.zip
+
+# Built for upload, not tracked
+submission/
+/drafts/
+
+# paper sources and paper-only build scripts are kept outside the repository
+/paper/
+/scripts/make_supplement.py
+/scripts/make_code_supplement.py
+/scripts/make_checklist_text.py

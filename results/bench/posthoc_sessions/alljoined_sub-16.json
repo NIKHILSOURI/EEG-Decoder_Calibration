@@ -1,0 +1,68 @@
+{
+ "subject": 16,
+ "dataset": "alljoined",
+ "cross_session": {
+  "n_queries": 2000,
+  "none": {
+   "top1": 0.02,
+   "top5": 0.079,
+   "mean_rank": 65.0645
+  },
+  "by_k": {
+   "1000": {
+    "n_images": 1000,
+    "early": {
+     "top1": 0.023,
+     "top5": 0.0855,
+     "mean_rank": 64.0115
+    },
+    "late": {
+     "top1": 0.0195,
+     "top5": 0.074,
+     "mean_rank": 68.8555
+    }
+   },
+   "2000": {
+    "n_images": 2000,
+    "early": {
+     "top1": 0.021,
+     "top5": 0.084,
+     "mean_rank": 64.541
+    },
+    "late": {
+     "top1": 0.018,
+     "top5": 0.085,
+     "mean_rank": 64.5215
+    }
+   },
+   "5000": {
+    "n_images": 5000,
+    "early": {
+     "top1": 0.0195,
+     "top5": 0.0875,
+     "mean_rank": 66.65
+    },
+    "late": {
+     "top1": 0.026,
+     "top5": 0.1,
+     "mean_rank": 60.853
+    }
+   }
+  }
+ },
+ "neighbours": {
+  "previous": {
+   "top1": 0.0034602076124567475,
+   "n": 15317
+  },
+  "next": {
+   "top1": 0.0028726251876999413,
+   "n": 15317
+  },
+  "own": {
+   "top1": 0.013067061143984222,
+   "n": 16224
+  }
+ },
+ "seconds": 120.5
+}

@@ -1,6 +1,8 @@
-# How much recording does a new person need? A calibration benchmark for EEG image retrieval
+# What a new brain costs: calibrating EEG image decoders
 
-Code, stored results and analysis for an anonymous submission to the *Neuro for AI & AI for Neuro* workshop at AAAI-27.
+A benchmark of how much recording a new person needs for EEG image retrieval.
+
+Code, stored results and analysis for *What a New Brain Costs: Calibrating EEG Image Decoders* (Neuro for AI & AI for Neuro workshop, AAAI-27).
 
 A decoder trained on other people is calibrated to a new person with k of their labelled images, and tested on 200-way image retrieval on images it has never seen. We measure accuracy against recording time on THINGS-EEG2 (10 people, 63 channels) and Alljoined-1.6M (19 usable people, 32 channels).
 
@@ -26,7 +28,7 @@ PYTHONPATH=. .venv/Scripts/python -m src.run bench_report
 PYTHONPATH=. .venv/Scripts/python scripts/verify_results.py
 ```
 
-The first command writes `results/paper/tables/`, `results/paper/figures/` and `numbers.json` from the 49 runs and 29 post hoc files in `results/bench/`. The second checks those files against `results/bench/SHA256SUMS` and the numbers in `RESULTS.md` against the tables.
+The first command writes `results/paper/tables/`, `results/paper/figures/` and `numbers.json` from the 49 runs and 106 post hoc files in `results/bench/`. The second checks those files against `results/bench/SHA256SUMS` and the numbers in `RESULTS.md` against the tables.
 
 **Level 2: run the tests on synthetic data** (about 20 minutes on a CPU).
 
@@ -51,6 +53,9 @@ python -m src.features.clip_layers --dataset things_eeg2
 # 4. The benchmark, then the post hoc additions (GPU, resumable)
 sh scripts/run_bench.sh
 sh scripts/run_posthoc.sh
+PYTHONPATH=. python -m src.bench_posthoc --dataset things_eeg2 --one_rep   # and --dataset alljoined
+PYTHONPATH=. python -m src.bench_sessions --dataset things_eeg2             # and --dataset alljoined
+PYTHONPATH=. python -m src.bench_neighbours                                 # Alljoined-1.6M, no training
 PYTHONPATH=. python scripts/exploration/check_scratch_steps.py
 # 5. Statistics, tables and figures
 python -m src.run bench_report
@@ -73,7 +78,7 @@ AMD Ryzen 7 6800H, 32 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU (6 GB, driver 5
 
 ### Randomness
 
-Seeds 0, 1 and 2 set the Python, NumPy and PyTorch generators through `src/utils.py: seed_everything`. Context images for a person are `np.sort(default_rng(1000 * seed + draw).permutation(n)[:k])`, so contexts are nested over k. We did not force deterministic GPU operations, so a rerun may differ slightly from the stored results, especially on other hardware. A retrained encoder for THINGS-EEG2 sub-01 reproduced its scores (22.0 averaged, 10.70 realistic).
+Seeds 0, 1 and 2 set the Python, NumPy and PyTorch generators through `src/utils.py: seed_everything`. Context images for a person are `np.sort(default_rng(1000 * seed + draw).permutation(n)[:k])`, so contexts are nested over k. We did not force deterministic GPU operations, so a rerun may differ slightly from the stored results, especially on other hardware. A retrained encoder for THINGS-EEG2 sub-01 reproduced its scores (22.0 averaged, 10.70 four-repetition).
 
 ### What is not in this repository
 
@@ -116,7 +121,7 @@ Seeds 0, 1 and 2 set the Python, NumPy and PyTorch generators through `src/utils
   (subject, k, seed); contexts are nested over k and saved in `results/*/contexts/`.
 * Two query protocols, both always reported:
   * `rep` (primary): each query averages as many repetitions as a training image (4), the
-    same signal-to-noise as the context and as a realistic calibration session;
+    same signal-to-noise as one calibration image (the "four-repetition test");
   * `avg`: each test image averaged over all ~80 repetitions (standard benchmark).
 
 ## The older in-context pipeline (not the source of the benchmark results)
@@ -136,10 +141,10 @@ The project began with a decoder that adapts to a new person by reading their la
 | `src/eval/` | retrieval, forgetting, controls, brain maps, attention |
 | `src/pipeline.py` | one LOSO fold end to end -> `results/{dataset}/{dataset}_sub-XX_seedY.json` |
 | `src/stats/tests.py` | Wilcoxon + Holm, rank-biserial r, bootstrap CIs |
-| `src/viz/figures.py` | paper figures |
+| `src/viz/figures.py` | figures for the in-context pipeline |
 | `tests/` | unit tests, converter tests on fake raw files, end-to-end fold on fake data |
 
-### Design decisions found during testing (document in the paper)
+### Design decisions found during testing
 
 1. **Subject cross-fitting.** If the encoder has seen the people that ICL episodes are
    built from, their embeddings carry no person-specific error, and the decoder learns to

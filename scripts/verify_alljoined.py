@@ -19,10 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.data.download import ALLJOINED_REPO, fetch, keep_awake, log  # noqa: E402
+from src.data.download import ALLJOINED_REPO, ALLJOINED_REVISION, fetch, keep_awake, log  # noqa: E402
 
-API = f"https://huggingface.co/api/datasets/{ALLJOINED_REPO}/tree/main/{{path}}"
-RESOLVE = f"https://huggingface.co/datasets/{ALLJOINED_REPO}/resolve/main/{{path}}"
+API = f"https://huggingface.co/api/datasets/{ALLJOINED_REPO}/tree/{ALLJOINED_REVISION}/{{path}}"
+RESOLVE = f"https://huggingface.co/datasets/{ALLJOINED_REPO}/resolve/{ALLJOINED_REVISION}/{{path}}"
 
 
 def remote_files() -> list[dict]:

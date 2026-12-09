@@ -6,6 +6,8 @@ B3c Centering + CSLS: shift the query cloud onto the gallery mean first
 B3p Procrustes-MNN: iteratively fit an orthogonal map on mutual nearest
     neighbours between queries and gallery, shrunk towards the identity
     (a label-free landmark alignment in the spirit of SCORE).
+
+Paper: Section 3.4 (scoring without labels).
 """
 from __future__ import annotations
 
